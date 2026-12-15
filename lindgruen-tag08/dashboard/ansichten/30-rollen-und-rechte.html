@@ -9,8 +9,38 @@
   <p class="leise" style="margin-top:8px">Auf den Folien heißt das „Rollen schneiden“. Gemeint ist: Rollen festlegen.</p>
   </div>
 
+  <div data-verlinken>
   <h2>Steckbrief eines <em>Agenten</em></h2>
-  <p>Diese sechs Felder füllst du für jeden Agenten deines Teams aus: <code>team-steckbrief/</code></p>
+  <p><b>Jeder Agent bekommt seinen eigenen Steckbrief.</b> Drei Agenten im Team heißt: drei Steckbriefe. Der Steckbrief sagt, welche Aufgabe der Agent hat und welche Rechte er dafür bekommt.</p>
+  <p>Im Ordner liegt er an zwei Stellen: zuerst geplant auf Papier, dann eingebaut als Agent.</p>
+  <div class="sb-weg">
+    <div class="karte"><h3 style="margin-top:0">1 · Planen</h3>
+      <p>Eine Datei je Team, darin eine <b>Spalte je Agent</b>:</p>
+      <table class="sb-mini"><tr><th>Feld</th><th>Eingang</th><th>Antwort</th><th>Prüfer</th></tr><tr><td>Titel</td><td>…</td><td>…</td><td>…</td></tr><tr><td>Beschreibung</td><td>…</td><td>…</td><td>…</td></tr><tr><td>…</td><td>…</td><td>…</td><td>…</td></tr></table>
+      <p class="leise">Beispiel: team-steckbrief/beispiel-kundenservice.md · Vorlage: team-steckbrief/vorlage.md · eure Gruppe: z. B. team-steckbrief/qm.md</p></div>
+    <div class="sb-pfeil" aria-hidden="true">→</div>
+    <div class="karte"><h3 style="margin-top:0">2 · Einbauen</h3>
+      <p>Jede Spalte wird eine <b>eigene Agent-Datei</b>:</p>
+      <ul class="sb-liste">
+        <li>Spalte Eingang → .claude/agents/eingangs-agent.md</li>
+        <li>Spalte Antwort → .claude/agents/antwort-agent.md</li>
+        <li>Spalte Prüfer → .claude/agents/pruef-agent.md</li>
+      </ul>
+      <p class="leise">Klick auf einen Pfad: Das Ordnersystem zeigt die Datei.</p></div>
+  </div>
+
+  <h3>Wo landet welches Feld in der Agent-Datei?</h3>
+  <div class="rahmen" style="margin-top:12px;overflow-x:auto"><table>
+    <tr><th>Feld im Steckbrief</th><th>In .claude/agents/pruef-agent.md</th></tr>
+    <tr><td>Titel</td><td><code>name: pruef-agent</code></td></tr>
+    <tr><td>Beschreibung</td><td><code>description: Prüf-Agent Kundenservice. Prüft Antwortentwürfe … Ändert nichts und sendet nie.</code></td></tr>
+    <tr><td>Anweisungen</td><td>Der Text unter dem Kopf: „Du bist der Prüf-Agent …“, Schritte 1, 2, 3</td></tr>
+    <tr><td>Skills</td><td>Werden im Ablauf genutzt, z. B. .claude/skills/macher-pruefer/SKILL.md</td></tr>
+    <tr><td>Werkzeuge</td><td><code>tools: Read</code></td></tr>
+    <tr><td>Rechte</td><td><code>tools:</code> = was er hat; die Stufe (erlauben, fragen, blockiert) steht in .claude/settings.json – siehe unten</td></tr>
+  </table></div>
+  <p style="margin-top:16px">Die sechs Felder im Einzelnen:</p>
+  </div>
   <div class="raster">
     <div class="karte"><h3 style="margin-top:0">Titel</h3><p>Kurz, was er ist: „Eingangs-Agent Kundenservice“.</p></div>
     <div class="karte"><h3 style="margin-top:0">Beschreibung</h3><p>Wofür er zuständig ist. Danach bekommt er Arbeit zugeteilt.</p></div>
@@ -175,4 +205,11 @@ tools: ${tools.join(', ')}
     q('rv-kopie').onclick = () => navigator.clipboard?.writeText(q('rv-text').textContent).then(() => { q('rv-ok').textContent = 'Kopiert.'; }, () => { q('rv-ok').textContent = 'Kopieren ging nicht – Text markieren und kopieren.'; });
   })();
   </script>
+<style>
+  .sb-weg{display:flex;gap:16px;align-items:stretch;flex-wrap:wrap;margin-top:16px}
+  .sb-weg>.karte{flex:1 1 320px}
+  .sb-pfeil{align-self:center;font-size:28px;color:var(--akzent)}
+  .sb-mini{margin:8px 0;font-size:13px}.sb-mini th,.sb-mini td{padding:3px 8px}
+  .sb-liste{margin:8px 0 0;padding-left:1.2em}.sb-liste li{margin:6px 0}
+</style>
 </section>
