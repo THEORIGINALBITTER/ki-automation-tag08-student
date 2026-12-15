@@ -64,6 +64,7 @@ details>div{padding-bottom:14px}
 .karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
 .karten div{border:1px solid var(--linie);border-radius:10px;padding:10px 12px}
 .karten b{display:block}
+.korrektur{border:2px solid light-dark(#b3261e,#ff8a80);background:color-mix(in srgb,light-dark(#b3261e,#ff8a80) 7%,var(--flaeche));border-radius:10px;padding:10px 14px;margin-top:18px}.korrektur>b{color:light-dark(#b3261e,#ff8a80)}.korrektur p{margin-top:4px}
 .notiz{border-left:3px solid var(--akzent);padding:8px 14px;margin-top:18px;background:var(--bg);border-radius:0 8px 8px 0}
 /* Lernpfad */
 .lp-kopf{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:16px}
@@ -337,6 +338,13 @@ function folieZeigen(f) {
       const teil = inhalt(v);
       if (teil) { if (!['punkte', 'karten', 'text'].includes(k)) box.append(el('p', { class: 'leise', style: 'margin-top:10px' }, k)); box.append(teil); }
     }
+  }
+  const korr = (D.korrekturen || {})[f.nr];
+  if (korr) {
+    const k = el('div', { class: 'korrektur' }, el('b', {}, 'Richtigstellung'), el('p', {}, korr.text));
+    if (korr.richtig) k.append(el('p', { class: 'leise' }, 'Was trotzdem stimmt: ' + korr.richtig));
+    box.append(k);
+    queueMicrotask(() => linkeIn(k));
   }
   if (f.notizen) box.append(el('div', { class: 'notiz' }, el('b', {}, 'Sprechernotiz'), el('p', {}, f.notizen)));
   for (const b of $('folienliste').children) b.setAttribute('aria-current', b.dataset.nr == f.nr);

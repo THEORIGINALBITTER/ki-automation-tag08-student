@@ -32,7 +32,7 @@ def pruefen(tag, folien):
             raise ValueError(f"folien.json: Folie {i} braucht nr, typ und daten")
 
 
-GRUNDGERUEST = {"index.html", "tag.json", "folien.json", "lernpfad.json", "roter-faden.json", "anleitungen.json", "begriffe.json", "start.json", "LERNPFAD.md",
+GRUNDGERUEST = {"index.html", "tag.json", "folien.json", "lernpfad.json", "roter-faden.json", "anleitungen.json", "begriffe.json", "start.json", "korrekturen.json", "LERNPFAD.md",
                 "LIESMICH.txt", "CLAUDE.md", "start-mac.command", "start-windows.bat"}
 
 
@@ -152,6 +152,15 @@ def bauen():
                 raise ValueError(f"anleitungen.json: {pfad!r} gibt es nicht")
             if not an.get("titel") or not isinstance(an.get("schritte"), list):
                 raise ValueError(f"anleitungen.json: {pfad!r} braucht titel und schritte")
+    korrekturen = {}
+    if (PROJEKT / "korrekturen.json").exists():
+        korrekturen = json.loads(lesen(PROJEKT / "korrekturen.json"))
+        nummern = {str(f["nr"]) for f in folien}
+        for nr, k in korrekturen.items():
+            if nr not in nummern:
+                raise ValueError(f"korrekturen.json: Folie {nr} gibt es nicht")
+            if not k.get("text"):
+                raise ValueError(f"korrekturen.json: Folie {nr} braucht text")
     begriffe = {}
     if (PROJEKT / "begriffe.json").exists():
         begriffe = json.loads(lesen(PROJEKT / "begriffe.json"))
@@ -166,7 +175,7 @@ def bauen():
     if lernpfad is None:
         print("Hinweis: lernpfad.json fehlt oder ist leer – die Ansicht „Lernpfad“ wird ausgeblendet.")
 
-    daten = json.dumps({"tag": tag, "folien": folien, "lernpfad": lernpfad, "roterfaden": roterfaden, "anleitungen": anleitungen, "begriffe": begriffe,
+    daten = json.dumps({"tag": tag, "folien": folien, "lernpfad": lernpfad, "roterfaden": roterfaden, "anleitungen": anleitungen, "begriffe": begriffe, "korrekturen": korrekturen,
                         "arten": {p: a for p in baum if (a := art_von(p))},
                         "herkunft": {p: h for p in baum if (h := ("bauen" if p in bauen_wann else herkunft_von(p)))},
                         "bauen": bauen_wann, "fehlt": fehlt, "starthinweis": start.get("hinweis", ""), "baum": sorted(baum), "dateien": dateien},

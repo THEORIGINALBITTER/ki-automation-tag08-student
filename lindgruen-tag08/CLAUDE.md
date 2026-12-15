@@ -26,6 +26,7 @@ Fallfirma: Lindgrün Haustechnik GmbH (fiktiv). Alle Daten sind erfunden.
 | `anleitungen.json` | „So legst du das an“ für Übergabe, Entwurf, Prüfer-JSON und Protokoll (Ordnersystem) |
 | `begriffe.json` | Begriffe (LINDGRUEN_TEAM, allow, deny, tools …) mit Fundstellen – klickbar im Ordnersystem |
 | `start.json` | Startordner: 29 Dateien bauen die Teilnehmenden heute selbst (Agenten, Skill, Übergaben, Steckbriefe, Team-Ordner) |
+| `korrekturen.json` | Richtigstellung zu Folie 4 (MCP war an Tag 7 nicht dran) |
 | `lernpfad.json` | Lernpfad „Wie funktioniert ein Multi-Agent-System?“ – 6 Stationen mit Check (Ansicht „Lernpfad“) |
 | `arbeitsblaetter/` | PDFs und Arbeitsblätter für die Teilnehmenden |
 | `dashboard/` | `bauen.py`, `seite.html` (Master), `start.py`, `ansichten/` (tageseigene Ansichten) |

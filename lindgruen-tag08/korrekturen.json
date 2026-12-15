@@ -1,0 +1,6 @@
+{
+  "4": {
+    "text": "Stimmt so nicht: An Tag 7 hat kein Agent ein Werkzeug per MCP bekommen. MCP kam nur auf den Folien vor – in vom-vortag/ gibt es keine .mcp.json, und der rechte-steckbrief.md ist noch leer. Heute schließt du zum ersten Mal ein Werkzeug per MCP an: im Team-Ordner deiner Abteilung, z. B. teams/qm/.mcp.json.",
+    "richtig": "Die Antwort der Frage. MCP verbindet den Agenten mit Werkzeugen und Daten – das Modell selbst bleibt gleich."
+  }
+}
