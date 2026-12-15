@@ -87,10 +87,18 @@ def bauen():
         lernpfad_pruefen(lernpfad, baum)
         if not lernpfad["stationen"]:
             lernpfad = None
+    roterfaden = None
+    if (PROJEKT / "roter-faden.json").exists():
+        roterfaden = json.loads(lesen(PROJEKT / "roter-faden.json"))
+        for i, br in enumerate(roterfaden.get("bruecken", []), 1):
+            if br.get("datei") not in baum:
+                raise ValueError(f"roter-faden.json: Brücke {i} nennt {br.get('datei')!r}, die Datei gibt es nicht")
+        if not roterfaden.get("kette"):
+            raise ValueError("roter-faden.json braucht 'kette' (Tage mit Baustein)")
     if lernpfad is None:
         print("Hinweis: lernpfad.json fehlt oder ist leer – die Ansicht „Lernpfad“ wird ausgeblendet.")
 
-    daten = json.dumps({"tag": tag, "folien": folien, "lernpfad": lernpfad, "baum": sorted(baum), "dateien": dateien},
+    daten = json.dumps({"tag": tag, "folien": folien, "lernpfad": lernpfad, "roterfaden": roterfaden, "baum": sorted(baum), "dateien": dateien},
                        ensure_ascii=False).replace("<", "\\u003c")
     seite = lesen(PROJEKT / "dashboard" / "seite.html")
     seite = (seite.replace("<!-- TAG-ANSICHTEN -->", ansichten)

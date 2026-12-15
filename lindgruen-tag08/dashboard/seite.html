@@ -98,10 +98,13 @@ details>div{padding-bottom:14px}
 .art-regel{border:2px dashed var(--leise)!important}
 .art-datei{background:var(--bg)!important}
 .art-mensch{border:2px solid var(--ink)!important}
+.art-heute{border:2px solid var(--akzent)!important;background:var(--flaeche)}.art-heute .marke{color:var(--akzent)}
+.art-tag{border:1px solid var(--linie)}
 .art-modell,.art-programm{border:2px solid var(--leise)!important}
 .lp-legende{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--leise)}
 .lp-legende span{display:inline-flex;align-items:center;gap:6px}.lp-legende i{display:inline-block;width:18px;height:12px;border-radius:3px;background:var(--flaeche)}
 @media(max-width:1000px){.lp-schaubild{grid-template-columns:minmax(0,1fr);max-width:560px}}
+.lp-bruecken{display:table}.lp-bruecken button{text-align:left}
 .lp-fuss{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:24px}
 /* Selbsttest */
 .frage{background:var(--flaeche);border-radius:12px;padding:16px 20px;margin-top:12px}
@@ -376,12 +379,31 @@ $('baum').replaceChildren(...zeilen.map(z => {
 // Lernpfad – Stationen aus lernpfad.json, Fortschritt im Browser gespeichert
 // Station: titel, worum, schaubild[]?, alltag?, dateien[], ohne?, mit?, folien[], check{frage, optionen, richtig, erklaerung}
 const lp = D.lernpfad;
+// Roter Faden: Station 0 „Wo stehen wir?“ aus roter-faden.json, vor die Stationen des Tages
+const rf = D.roterfaden;
+if (lp?.stationen?.length && rf) {
+  const kette = (rf.kette || []).map(k => ({ art: k.tag === tag.nummer ? 'heute' : 'tag', titel: 'Tag ' + k.tag + (k.tag === tag.nummer ? ' · heute' : ''), text: k.baustein }));
+  lp.stationen.unshift({
+    titel: 'Wo stehen wir? Der *rote Faden*',
+    schaubild_titel: 'Die Kette der Tage – was du schon kannst, was heute und morgen dazukommt',
+    start: true,
+    worum: [rf.heute ? 'Heute: ' + rf.heute : null, rf.vortag ? `Gestern (Tag ${rf.vortag}): ${rf.vortag_thema || ''}` : null, 'Was du gestern gebaut hast, liegt im Ordner vom-vortag/. Heute baust du darauf auf.'].filter(Boolean),
+    schaubild: kette.length ? kette : null,
+    bruecken: rf.bruecken || [],
+    morgen: rf.morgen,
+    folien: rf.folien || []
+  });
+}
 if (!lp?.stationen?.length) {
   $('lernpfad').remove();
   ansichten.splice(ansichten.indexOf($('lernpfad')), 1);
   $('nav').querySelector('[data-ziel=lernpfad]')?.remove();
 } else {
   const st = lp.stationen;
+  // Start-Station (roter Faden) zählt nicht mit: Stationen heißen 1, 2, 3 …
+  const ab = st[0]?.start ? 1 : 0;
+  const nr = k => k - ab + 1;
+  const anzahl = st.length - ab;
   const schluessel = 'lernpfad-tag' + tag.nummer;
   let stand = { geschafft: [], aktuell: 0 };
   try { stand = { ...stand, ...JSON.parse(localStorage.getItem(schluessel) || '{}') }; } catch (e) {}
@@ -394,10 +416,10 @@ if (!lp?.stationen?.length) {
   const absatz = t => (Array.isArray(t) ? t : [t]).map(x => el('p', { style: 'margin-top:6px' }, akzent(x)));
   function kopf(i) {
     const n = stand.geschafft.length;
-    $('lp-stand').textContent = n === st.length ? `Geschafft: alle ${st.length} Stationen` : `Station ${i + 1} von ${st.length} · ${n} geschafft`;
+    $('lp-stand').textContent = n === st.length ? `Geschafft: alle ${anzahl} Stationen` : (st[i].start ? 'Start · roter Faden' : `Station ${nr(i)} von ${anzahl}`) + ` · ${Math.max(0, n - (stand.geschafft.includes(0) && ab ? 1 : 0))} geschafft`;
     $('lp-balken').style.width = (100 * n / st.length) + '%';
     $('lp-schritte').replaceChildren(...st.map((s, k) => {
-      const b = el('button', { 'aria-current': k === i, title: ohneSterne(s.titel), class: stand.geschafft.includes(k) ? 'erledigt' : '' }, k + 1);
+      const b = el('button', { 'aria-current': k === i, title: ohneSterne(s.titel), class: stand.geschafft.includes(k) ? 'erledigt' : '' }, st[k].start ? 'Start' : nr(k));
       if (!frei(k)) b.disabled = true;
       b.onclick = () => station(k);
       return b;
@@ -405,7 +427,7 @@ if (!lp?.stationen?.length) {
   }
   let ersteStation = true;
   // Schaubild: Kästen mit art agent | skill | werkzeug | datei | regel | programm | modell | mensch
-  const ARTEN = { agent: 'Agent', skill: 'Skill', werkzeug: 'Werkzeug', datei: 'Datei', regel: 'Regel', programm: 'Programm', modell: 'Modell', mensch: 'Du' };
+  const ARTEN = { agent: 'Agent', skill: 'Skill', werkzeug: 'Werkzeug', datei: 'Datei', regel: 'Regel', programm: 'Programm', modell: 'Modell', mensch: 'Du', tag: 'Tag', heute: 'Heute' };
   function schaubild(kaesten) {
     const vorschau = el('pre', { hidden: '' });
     const raster = el('div', { class: 'schaubild lp-schaubild', style: '--n:' + Math.min(kaesten.length, 5) });
@@ -434,9 +456,24 @@ if (!lp?.stationen?.length) {
     ersteStation = false;
     stand.aktuell = i; speichern(); kopf(i);
     const s = st[i];
-    const box = el('article', { class: 'lp-station' }, el('span', { class: 'marke akzent' }, 'Station ' + (i + 1)), el('h3', {}, akzent(s.titel)));
+    const box = el('article', { class: 'lp-station' }, el('span', { class: 'marke akzent' }, s.start ? 'Start' : 'Station ' + nr(i)), el('h3', {}, akzent(s.titel)));
     box.append(teil('Worum geht es?', ...absatz(s.worum)));
-    if (s.schaubild?.length) box.append(teil('Wer macht was? Agenten, Skills, Werkzeuge und Dateien', schaubild(s.schaubild)));
+    if (s.schaubild?.length) box.append(teil(s.schaubild_titel || 'Wer macht was? Agenten, Skills, Werkzeuge und Dateien', schaubild(s.schaubild)));
+    if (s.bruecken?.length) {
+      const vorschau = el('pre', { hidden: '' });
+      const zeilen = s.bruecken.map(b => {
+        const knopf = el('button', { type: 'button', 'aria-pressed': 'false' }, b.datei);
+        knopf.onclick = () => {
+          const an = knopf.getAttribute('aria-pressed') !== 'true';
+          for (const x of box.querySelectorAll('.lp-bruecken button')) x.setAttribute('aria-pressed', x === knopf && an);
+          vorschau.hidden = !an; vorschau.textContent = an ? '# ' + b.datei + '\n\n' + (dateien[b.datei] ?? 'Keine Vorschau.') : '';
+        };
+        return el('tr', {}, el('td', {}, knopf), el('td', {}, akzent(b.gestern || '')), el('td', {}, akzent(b.heute || '')));
+      });
+      box.append(teil('Vom Vortag zu heute – klick auf eine Datei', el('div', { style: 'overflow-x:auto' }, el('table', { class: 'lp-bruecken lp-dateien' },
+        el('tr', {}, el('th', {}, 'Datei aus vom-vortag/'), el('th', {}, 'Gestern'), el('th', {}, 'Heute')), ...zeilen)), vorschau));
+    }
+    if (s.morgen) box.append(teil('Und morgen?', el('p', {}, akzent(s.morgen))));
     if (s.alltag) box.append(teil('Wie im Alltag', el('div', { class: 'lp-alltag' }, ...absatz(s.alltag))));
     if (s.dateien?.length) {
       const vorschau = el('pre', { hidden: '' });
@@ -461,7 +498,7 @@ if (!lp?.stationen?.length) {
       b.onclick = () => { if (!f) return; typ = 'alle'; for (const x of $('typfilter').children) x.setAttribute('aria-pressed', x.textContent === 'alle'); folienListe(); zeige('folien'); folieZeigen(f); if (innerWidth <= 900) $('foliendetail').scrollIntoView(); };
       return b;
     }))));
-    const weiter = el('button', { class: 'haupt', type: 'button' }, i + 1 < st.length ? 'Weiter zu Station ' + (i + 2) : 'Lernpfad abschließen');
+    const weiter = el('button', { class: 'haupt', type: 'button' }, i + 1 < st.length ? 'Weiter zu Station ' + nr(i + 1) : 'Lernpfad abschließen');
     weiter.hidden = !stand.geschafft.includes(i);
     weiter.onclick = () => i + 1 < st.length ? station(i + 1) : fertig();
     const c = s.check;
@@ -488,7 +525,7 @@ if (!lp?.stationen?.length) {
   function fertig() {
     kopf(st.length - 1);
     $('lp-station').replaceChildren(el('article', { class: 'lp-station' }, el('span', { class: 'marke akzent' }, 'Geschafft'),
-      el('h3', {}, 'Du hast alle ' + st.length + ' Stationen geschafft.'),
+      el('h3', {}, 'Du hast alle ' + anzahl + ' Stationen geschafft.'),
       ...(lp.merksatz ? [el('p', { class: 'merksatz' }, akzent(lp.merksatz))] : []),
       el('div', { class: 'lp-fuss' }, Object.assign(el('button', { type: 'button' }, 'Zum Selbsttest'), { onclick: () => zeige('selbsttest') }),
         Object.assign(el('button', { type: 'button' }, 'Station 1 ansehen'), { onclick: () => station(0) }))));
