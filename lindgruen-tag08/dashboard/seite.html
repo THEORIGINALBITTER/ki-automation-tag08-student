@@ -82,6 +82,7 @@ details>div{padding-bottom:14px}
 .lp-station{background:var(--flaeche);border-radius:12px;padding:clamp(16px,3vw,28px);margin-top:16px}
 .lp-station>h3{font-size:24px;margin:6px 0 12px}
 .lp-teil{margin-top:22px}.lp-teil>b{display:block;color:var(--leise);font-weight:500;font-size:14px;margin-bottom:6px}
+.lp-karten{margin-top:8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.lp-karten h4{margin:0 0 4px;font-size:16px}.lp-karten .karte p{margin-top:4px}
 .lp-alltag{border-left:3px solid var(--akzent);padding:8px 14px;background:var(--bg);border-radius:0 8px 8px 0}
 .lp-dateien{display:flex;flex-wrap:wrap;gap:8px}
 .lp-dateien button{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;min-height:36px;padding:6px 12px}
@@ -875,6 +876,17 @@ if (!lp?.stationen?.length) {
         return b;
       });
       box.append(teil('So sieht es bei Lindgrün aus – klick auf eine Datei', el('div', { class: 'lp-dateien' }, knoepfe), vorschau));
+    }
+    for (const v of s.vertiefung || []) {
+      const inhalt = [];
+      if (v.text) inhalt.push(...absatz(v.text));
+      if (v.karten?.length) inhalt.push(el('div', { class: 'raster lp-karten' }, v.karten.map(k => el('div', { class: 'karte' }, el('h4', {}, akzent(k.titel || '')), ...absatz(k.text || '')))));
+      if (v.tabelle) inhalt.push(el('div', { class: 'rahmen', style: 'margin-top:8px;overflow-x:auto' }, el('table', {},
+        el('tr', {}, (v.tabelle.kopf || []).map(h => el('th', {}, akzent(h)))),
+        ...(v.tabelle.zeilen || []).map(z => el('tr', {}, z.map((c, j) => el('td', {}, j === 0 ? el('b', {}, akzent(c)) : akzent(c))))))));
+      const t = teil(akzent(v.titel || 'Genauer'), ...inhalt);
+      box.append(t);
+      queueMicrotask(() => linkeIn(t));
     }
     if (s.ohne || s.mit) box.append(teil('Ohne und mit', el('div', { class: 'paar lp-ohnemit' },
       el('div', { class: 'ohne' }, el('b', {}, 'Ohne'), ...absatz(s.ohne || '')),
