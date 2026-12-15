@@ -28,7 +28,7 @@ Fallfirma: Lindgrün Haustechnik GmbH (fiktiv). Alle Daten sind erfunden.
 | `start.json` | Startordner: 29 Dateien bauen die Teilnehmenden heute selbst (Agenten, Skill, Übergaben, Steckbriefe, Team-Ordner) |
 | `korrekturen.json` | Richtigstellung zu Folie 4 (MCP war an Tag 7 nicht dran) |
 | `lernpfad.json` | Lernpfad „Wie funktioniert ein Multi-Agent-System?“ – 6 Stationen mit Check (Ansicht „Lernpfad“) |
-| `arbeitsblaetter/` | PDFs und Arbeitsblätter für die Teilnehmenden |
+| `arbeitsblaetter/` | Folien-PDF und die Arbeitsblätter `Tag08-Arbeitsblatt-1-Basis.pdf`, `Tag08-Arbeitsblatt-2-Plus.pdf` (aus dem Tab „Praxis“, `dashboard/ansichten/05-praxis.html`) |
 | `dashboard/` | `bauen.py`, `seite.html` (Master), `start.py`, `ansichten/` (tageseigene Ansichten) |
 | `index.html` | Fertiges Dashboard, wird erzeugt – nicht von Hand ändern |
 | `start-mac.command`, `start-windows.bat` | Doppelklick: baut neu und öffnet das Dashboard |
