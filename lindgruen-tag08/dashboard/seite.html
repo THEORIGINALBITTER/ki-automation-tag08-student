@@ -31,6 +31,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .filter{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 button{font:inherit;color:inherit;background:var(--flaeche);border:1px solid var(--linie);border-radius:8px;min-height:44px;padding:8px 16px;cursor:pointer}
 button:hover{border-color:var(--ink)}
+.filter .zahl{margin-left:8px;font-size:12px;opacity:.6}.filter-klein{margin-top:8px}.filter-klein button{padding:4px 12px;font-size:14px}
 .filter button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .haupt{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .rahmen,.karte{background:var(--flaeche);border-radius:12px;padding:16px 20px}
@@ -225,7 +226,8 @@ details>div{padding-bottom:14px}
 <section class="ansicht" id="folien" data-titel="Folien" hidden>
   <h2>Alle Folien des Tages</h2>
   <p class="leise">Stand aus AZAV OS. Klick auf eine Folie zeigt den Inhalt.</p>
-  <div class="filter" id="typfilter"></div>
+  <div class="filter" id="typfilter" aria-label="Abschnitt"></div>
+  <div class="filter filter-klein" id="artfilter" aria-label="Art"></div>
   <div class="folienpaar">
     <div id="folienliste"></div>
     <div id="foliendetail"></div>
@@ -335,7 +337,7 @@ function inhalt(wert) {
 function folieZeigen(f) {
   const d = f.daten || {};
   const box = $('foliendetail');
-  box.replaceChildren(el('span', { class: 'marke akzent' }, f.typ), el('span', { class: 'leise' }, '  Folie ' + f.nr));
+  box.replaceChildren(el('span', { class: 'marke akzent' }, ABSCHNITT[f.nr] || 'Folie'), el('span', { class: 'leise' }, '  Folie ' + f.nr + ' von ' + folien.length));
   box.append(el('h3', {}, akzent(d.titel || d.text || d.abfrage?.frage || '')));
   if (f.typ === 'vergleich' && d.zeilen) {
     box.append(el('div', { style: 'overflow-x:auto' }, el('table', {},
@@ -377,22 +379,47 @@ function folieZeigen(f) {
   if (f.notizen) box.append(el('div', { class: 'notiz' }, el('b', {}, 'Sprechernotiz'), el('p', {}, f.notizen)));
   for (const b of $('folienliste').children) b.setAttribute('aria-current', b.dataset.nr == f.nr);
 }
-let typ = 'alle';
+// Abschnitte: Kapitel-Folien (typ „aussage“) beginnen einen Abschnitt; davor „Start“, Übungen = „Praxis“, Zusammenfassung = „Abschluss“.
+// Umbenennen je Tag: tag.json → "abschnitte": {"Alter Name": "Neuer Name"}
+const ABSCHNITT = {};
+{
+  let akt = 'Start';
+  for (const f of folien) {
+    if (f.typ === 'aussage') akt = ohneSterne(f.daten?.text || f.daten?.titel || akt);
+    const name = f.typ === 'uebung' ? 'Praxis' : f.typ === 'zusammenfassung' ? 'Abschluss' : akt;
+    ABSCHNITT[f.nr] = tag.abschnitte?.[name] || name;
+  }
+}
+const istFrage = f => f.typ === 'abfrage' && f.daten?.abfrage?.format !== 'bewegung';
+const ARTEN_F = { alle: 'Alle Arten', fragen: 'Fragen', uebungen: 'Übungen' };
+let typ = 'alle', fart = 'alle';
+const passtF = f => (typ === 'alle' || ABSCHNITT[f.nr] === typ) && (fart === 'alle' || (fart === 'fragen' ? istFrage(f) : f.typ === 'uebung'));
 function folienListe() {
-  const liste = folien.filter(f => typ === 'alle' || f.typ === typ);
+  const liste = folien.filter(passtF);
   $('folienliste').replaceChildren(...liste.map(f => {
-    const b = el('button', { 'data-nr': f.nr }, el('span', { class: 'nr' }, f.nr), el('span', { class: 't' }, titelVon(f)), el('span', { class: 'marke' }, f.typ));
+    const marke = istFrage(f) ? 'Frage' : f.typ === 'uebung' ? 'Übung' : null;
+    const b = el('button', { 'data-nr': f.nr }, el('span', { class: 'nr' }, f.nr), el('span', { class: 't' }, titelVon(f)), marke ? el('span', { class: 'marke' + (marke === 'Übung' ? ' akzent' : '') }, marke) : null);
     b.onclick = () => folieZeigen(f);
     return b;
   }));
-  if (liste[0]) folieZeigen(liste[0]); else $('foliendetail').replaceChildren(el('p', { class: 'leise' }, 'Keine Folien.'));
+  if (liste[0]) folieZeigen(liste[0]); else $('foliendetail').replaceChildren(el('p', { class: 'leise' }, 'Keine Folien in dieser Auswahl.'));
 }
-const typen = ['alle', ...new Set(folien.map(f => f.typ))];
-$('typfilter').replaceChildren(...typen.map(t => {
-  const b = el('button', { 'aria-pressed': t === typ }, t);
-  b.onclick = () => { typ = t; for (const x of $('typfilter').children) x.setAttribute('aria-pressed', x === b); folienListe(); };
-  return b;
-}));
+function filterKnoepfe() {
+  const abschnitte = ['alle', ...new Set(folien.map(f => ABSCHNITT[f.nr]))];
+  $('typfilter').replaceChildren(...abschnitte.map(t => {
+    const n = folien.filter(f => t === 'alle' || ABSCHNITT[f.nr] === t).length;
+    const b = el('button', { 'aria-pressed': t === typ, type: 'button' }, t === 'alle' ? 'Alle Folien' : t, el('span', { class: 'zahl' }, n));
+    b.onclick = () => { typ = t; filterKnoepfe(); folienListe(); };
+    return b;
+  }));
+  const arten = ['alle', ...(folien.some(istFrage) ? ['fragen'] : []), ...(folien.some(f => f.typ === 'uebung') ? ['uebungen'] : [])];
+  $('artfilter').replaceChildren(...arten.map(a => {
+    const b = el('button', { 'aria-pressed': a === fart, type: 'button' }, ARTEN_F[a]);
+    b.onclick = () => { fart = a; filterKnoepfe(); folienListe(); };
+    return b;
+  }));
+}
+filterKnoepfe();
 folienListe();
 
 // Selbsttest
@@ -894,7 +921,7 @@ if (!lp?.stationen?.length) {
     if (s.folien?.length) box.append(teil('Dazu die Folien', el('div', { class: 'lp-folien' }, s.folien.map(nr => {
       const f = folien.find(x => x.nr === nr);
       const b = el('button', { type: 'button' }, 'Folie ' + nr + (f ? ' · ' + titelVon(f) : ''));
-      b.onclick = () => { if (!f) return; typ = 'alle'; for (const x of $('typfilter').children) x.setAttribute('aria-pressed', x.textContent === 'alle'); folienListe(); zeige('folien'); folieZeigen(f); if (innerWidth <= 900) $('foliendetail').scrollIntoView(); };
+      b.onclick = () => { if (!f) return; typ = 'alle'; fart = 'alle'; filterKnoepfe(); folienListe(); zeige('folien'); folieZeigen(f); if (innerWidth <= 900) $('foliendetail').scrollIntoView(); };
       return b;
     }))));
     const weiter = el('button', { class: 'haupt', type: 'button' }, i + 1 < st.length ? 'Weiter zu Station ' + nr(i + 1) : 'Lernpfad abschließen');

@@ -18,5 +18,8 @@
     "Rechte in drei Stufen: lesen erlauben, schreiben fragen, senden blockiert.",
     "Per MCP bekommt jedes Team nur seine eigenen Werkzeuge."
   ],
-  "ausblick": "Morgen: Team-Orchestrierung und Schwärme. Bring deinen Team-Steckbrief mit."
+  "ausblick": "Morgen: Team-Orchestrierung und Schwärme. Bring deinen Team-Steckbrief mit.",
+  "abschnitte": {
+    "Rollen schneiden": "Rollen festlegen"
+  }
 }
