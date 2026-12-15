@@ -93,16 +93,20 @@ details>div{padding-bottom:14px}
 .lp-schaubild button.kasten[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
 .lp-schaubild .kasten .marke{align-self:flex-start;font-size:12px}
 .lp-schaubild .kasten h3{font-size:16px}
-.art-agent{border:2px solid var(--akzent)!important}.art-agent .marke{color:var(--akzent)}
-.art-skill{border:2px dashed var(--akzent)!important}.art-skill .marke{color:var(--akzent)}
-.art-regel{border:2px dashed var(--leise)!important}
-.art-datei{background:var(--bg)!important}
-.art-mensch{border:2px solid var(--ink)!important}
-.art-heute{border:2px solid var(--akzent)!important;background:var(--flaeche)}.art-heute .marke{color:var(--akzent)}
-.art-tag{border:1px solid var(--linie)}
-.art-modell,.art-programm{border:2px solid var(--leise)!important}
-.lp-legende{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--leise)}
-.lp-legende span{display:inline-flex;align-items:center;gap:6px}.lp-legende i{display:inline-block;width:18px;height:12px;border-radius:3px;background:var(--flaeche)}
+/* Arten im Schaubild: jede Art eine Farbe – Kasten, Marke und Legende gleich */
+.art-agent{--art:light-dark(#c73c00,#ff7a3d)}.art-skill{--art:light-dark(#7b3fb5,#c49cf0)}.art-werkzeug{--art:light-dark(#1f64b0,#7fb2ee)}
+.art-datei{--art:light-dark(#5f6670,#a9adb5)}.art-regel{--art:light-dark(#8a6100,#e3b44f)}.art-programm{--art:light-dark(#0f7566,#5fd0bd)}
+.art-modell{--art:light-dark(#b0306f,#f08abb)}.art-mensch{--art:var(--ink)}.art-tag{--art:light-dark(#5f6670,#a9adb5)}.art-heute{--art:light-dark(#c73c00,#ff7a3d)}
+.kasten[class*=art-]{border:2px solid var(--art)!important;background:color-mix(in srgb,var(--art) 7%,var(--flaeche))!important}
+.kasten.art-skill,.kasten.art-regel{border-style:dashed!important}.kasten.art-datei,.kasten.art-tag{border-width:1px!important}
+.kasten.art-mensch{border-width:3px!important}
+[class*=art-] .marke,.legende-chip{background:var(--art);color:var(--flaeche);border-color:var(--art)}
+.legende-chip{font:600 12px/1.6 Geist,-apple-system,"Segoe UI",Roboto,sans-serif;border:1px solid var(--art);border-radius:5px;padding:0 7px;white-space:nowrap;flex:none}
+#kopf-legende>span{flex:none}
+#kopf-legende{flex-basis:100%;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;margin-top:-4px}
+#kopf-legende>span:first-child{font-size:13px;color:var(--leise);margin-right:2px}
+@media(max-width:700px){#kopf-legende{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}}
+.lp-hinweis{font-size:13px;color:var(--leise);margin-top:10px}
 @media(max-width:1000px){.lp-schaubild{grid-template-columns:minmax(0,1fr);max-width:560px}}
 .lp-bruecken{display:table}.lp-bruecken button{text-align:left}
 .lp-fuss{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:24px}
@@ -144,6 +148,7 @@ details>div{padding-bottom:14px}
       <p class="leise" id="kopf-unter"></p>
     </div>
     <nav class="filter" aria-label="Ansicht" id="nav"></nav>
+    <div id="kopf-legende" aria-label="Legende" hidden></div>
   </div>
 </header>
 
@@ -228,6 +233,7 @@ $('kopf-unter').textContent = tag.untertitel || '';
 const ansichten = [...document.querySelectorAll('.ansicht')];
 function zeige(id) {
   for (const a of ansichten) a.hidden = a.id !== id;
+  const kl = $('kopf-legende'); if (kl) kl.hidden = id !== 'lernpfad' || !kl.children.length;
   for (const b of $('nav').children) b.setAttribute('aria-pressed', b.dataset.ziel === id);
   history.replaceState(null, '', '#' + id);
   scrollTo(0, 0);
@@ -427,6 +433,7 @@ if (!lp?.stationen?.length) {
   }
   let ersteStation = true;
   // Schaubild: Kästen mit art agent | skill | werkzeug | datei | regel | programm | modell | mensch
+  const REIHE = ['mensch', 'agent', 'skill', 'werkzeug', 'programm', 'modell', 'regel', 'datei'];
   const ARTEN = { agent: 'Agent', skill: 'Skill', werkzeug: 'Werkzeug', datei: 'Datei', regel: 'Regel', programm: 'Programm', modell: 'Modell', mensch: 'Du', tag: 'Tag', heute: 'Heute' };
   function schaubild(kaesten) {
     const vorschau = el('pre', { hidden: '' });
@@ -445,10 +452,8 @@ if (!lp?.stationen?.length) {
       return kasten;
     });
     raster.append(...alle);
-    const genutzt = [...new Set(kaesten.map(k => k.art || 'werkzeug'))];
-    const legende = el('div', { class: 'lp-legende' }, genutzt.map(a => el('span', {}, el('i', { class: 'art-' + a }), ARTEN[a] || a)),
-      kaesten.some(k => k.datei) ? el('span', {}, 'Klick auf einen Kasten mit Pfad zeigt die Datei') : null);
-    return el('div', {}, raster, legende, vorschau);
+    const hinweis = kaesten.some(k => k.datei && dateien[k.datei] != null) ? el('p', { class: 'lp-hinweis' }, 'Klick auf einen Kasten mit Pfad zeigt die Datei.') : null;
+    return el('div', {}, raster, hinweis, vorschau);
   }
   function station(i) {
     if (!frei(i)) return;
@@ -531,6 +536,8 @@ if (!lp?.stationen?.length) {
         Object.assign(el('button', { type: 'button' }, 'Station 1 ansehen'), { onclick: () => station(0) }))));
     $('lernpfad').scrollIntoView();
   }
+  const arten = [...new Set(st.flatMap(x => (x.schaubild || []).map(k => k.art || 'werkzeug')))].filter(a => a !== 'tag' && a !== 'heute').sort((x, y) => REIHE.indexOf(x) - REIHE.indexOf(y));
+  if (arten.length) $('kopf-legende').replaceChildren(el('span', {}, 'Legende:'), ...arten.map(a => el('span', { class: 'legende-chip art-' + a }, ARTEN[a] || a)));
   stand.geschafft.length === st.length && stand.aktuell === st.length - 1 ? fertig() : station(frei(stand.aktuell) ? stand.aktuell : 0);
 }
 

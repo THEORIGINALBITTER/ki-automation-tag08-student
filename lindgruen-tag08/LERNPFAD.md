@@ -18,6 +18,7 @@ Das Dashboard zeigt ihn als Ansicht „Lernpfad“ mit Fortschritt; die nächste
 
 ## Regeln
 
+- Farben und Legende kommen aus dem Master (Legende rechts im Kopf). Nur die acht Arten verwenden.
 - Jede Station bekommt ein Schaubild. Es zeigt, welche Agenten, Skills, Werkzeuge und Dateien in diesem Schritt zusammenspielen – nur was es im Ordner wirklich gibt.
 
 - Inhalte nur aus den Folien des Tages und den Dateien im Ordner. Nichts erfinden.
