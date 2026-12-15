@@ -105,7 +105,14 @@ details>div{padding-bottom:14px}
 #baum button{flex-wrap:wrap}.o-marken{display:inline-flex;gap:4px;margin-left:auto}
 #baum button.ist-neu{box-shadow:inset 3px 0 0 light-dark(#1b7f3b,#5fd38a)}
 #baum button.blass{opacity:.35}
-#baum button[aria-current=true] #o-anleitung:not(:empty){margin-top:16px;border-top:1px solid var(--linie);padding-top:14px}
+.art-bauen,.art-fehlt{--art:var(--ink)}#baum button.ist-bauen{box-shadow:inset 3px 0 0 var(--ink)}
+#baum button.fehlt>span:first-child{font-style:italic;opacity:.6}.legende-chip.fehlt-chip{background:transparent;color:var(--ink);border:1px dashed var(--ink)}
+#baum button[aria-current=true] .legende-chip.fehlt-chip{color:var(--flaeche);border-color:var(--flaeche)}#baum button[aria-current=true] .legende-chip.art-bauen{outline-color:var(--flaeche)}
+.legende-chip.gebaut-chip{background:transparent;color:light-dark(#1b7f3b,#5fd38a);border-color:light-dark(#1b7f3b,#5fd38a)}
+#o-start:not(:empty){border:2px solid var(--ink);border-radius:12px;padding:12px 16px;margin:10px 0 14px;display:grid;gap:8px}
+#o-start .balken{height:10px;border-radius:5px;background:var(--linie);overflow:hidden}#o-start .balken i{display:block;height:100%;background:light-dark(#1b7f3b,#5fd38a)}
+#o-start b{font-size:17px}.o-bauen{border-left:3px solid var(--ink);padding:6px 12px;margin:10px 0;background:var(--bg);border-radius:0 8px 8px 0}
+#o-anleitung:not(:empty){margin-top:16px;border-top:1px solid var(--linie);padding-top:14px}
 #o-anleitung h4{margin:0 0 6px;font-size:16px}#o-anleitung ol{margin:6px 0 0;padding-left:1.3em}#o-anleitung li{margin:4px 0}
 #o-anleitung .sag{border-left:3px solid var(--akzent);background:var(--bg);border-radius:0 8px 8px 0;padding:8px 12px;margin-top:10px}
 #o-anleitung .sag button{min-height:32px;padding:4px 10px;font-size:13px;margin-top:6px}
@@ -114,7 +121,7 @@ details>div{padding-bottom:14px}
 #o-inhalt .treffer{background:color-mix(in srgb,var(--akzent) 22%,transparent);outline:1px solid var(--akzent);border-radius:2px}
 .begriff{border:2px solid var(--akzent);border-radius:10px;padding:10px 14px;margin:10px 0}.begriff>b{font-family:ui-monospace,Menlo,Consolas,monospace}
 .begriff p{margin-top:4px}.begriff .stellen{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}.begriff .stellen a{color:var(--akzent)}.begriff .stellen a.hier{font-weight:700;text-decoration:none}
-.legende-chip{outline:1px solid var(--bg)}
+#baum button[aria-current=true] .legende-chip{outline:1px solid var(--bg)}
 #o-filter .punkt{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--art);margin-right:7px}
 .legende-chip{background:var(--art);color:var(--flaeche);border-color:var(--art)}
 .legende-chip{font:600 12px/1.6 Geist,-apple-system,"Segoe UI",Roboto,sans-serif;border:1px solid var(--art);border-radius:5px;padding:0 7px;white-space:nowrap;flex:none}
@@ -213,7 +220,8 @@ details>div{padding-bottom:14px}
 
 <section class="ansicht" id="ordner" data-titel="Ordnersystem" hidden>
   <h2>Wo liegt was?</h2>
-  <p class="leise">Klick auf eine Datei zeigt ihren Inhalt. Grün markiert ist, was heute neu dazugekommen ist.</p>
+  <p class="leise">Klick auf eine Datei zeigt ihren Inhalt. Grün markiert ist, was heute neu dazugekommen ist, schwarz markiert, was du heute selbst baust.</p>
+  <div id="o-start"></div>
   <div class="filter" id="o-filter"></div>
   <div class="ordnerpaar">
     <div id="baum"></div>
@@ -379,13 +387,14 @@ $('zusammenfassung').replaceChildren(...(zus ? Object.entries(zus.daten).filter(
 $('ausblick').textContent = tag.ausblick || zus?.daten.naechstes || '';
 
 // Arten (Farben) – gemeinsam für Lernpfad, Ordnersystem und Legende im Kopf
-const REIHE = ['neu', 'vortag', 'mensch', 'agent', 'skill', 'werkzeug', 'programm', 'modell', 'regel', 'datei'];
-const ARTEN = { neu: 'Neu heute', vortag: 'Vom Vortag', agent: 'Agent', skill: 'Skill', werkzeug: 'Werkzeug', datei: 'Datei', regel: 'Regel', programm: 'Programm', modell: 'Modell', mensch: 'Du', tag: 'Tag', heute: 'Heute' };
+const REIHE = ['bauen', 'neu', 'vortag', 'mensch', 'agent', 'skill', 'werkzeug', 'programm', 'modell', 'regel', 'datei'];
+const ARTEN = { bauen: 'Baust du heute', fehlt: 'Fehlt noch', neu: 'Neu heute', vortag: 'Vom Vortag', agent: 'Agent', skill: 'Skill', werkzeug: 'Werkzeug', datei: 'Datei', regel: 'Regel', programm: 'Programm', modell: 'Modell', mensch: 'Du', tag: 'Tag', heute: 'Heute' };
 const chip = a => el('span', { class: 'legende-chip art-' + a }, ARTEN[a] || a);
 const sortiert = liste => [...new Set(liste)].filter(a => REIHE.includes(a)).sort((x, y) => REIHE.indexOf(x) - REIHE.indexOf(y));
 
 // Ordnersystem: Marken je Datei (Art + neu/vom Vortag) und Filter wie in tag06
 const ARTVON = D.arten || {}, HERKUNFT = D.herkunft || {};
+const BAUEN = D.bauen || {}, FEHLT = new Set(D.fehlt || []);
 const zeilen = [];
 const gesehen = new Set();
 for (const pfad of baum) {
@@ -498,6 +507,9 @@ function dateiZeigen(p, opt = {}) {
   const text = dateien[z.p];
   const teile = [];
   if (m.length) teile.push(el('p', { class: 'o-marken', style: 'margin:6px 0 0' }, m.map(chip)));
+  if (!z.ordner && p in BAUEN) teile.push(el('div', { class: 'o-bauen' },
+    el('b', {}, FEHLT.has(p) ? 'Baust du heute – fehlt noch' : 'Baust du heute – gebaut ✓'),
+    ...(BAUEN[p] ? [el('p', { class: 'leise', style: 'margin:2px 0 0' }, 'Wann: ' + BAUEN[p])] : [])));
   if (opt.begriff) teile.push(begriffKasten(opt.begriff, p));
   let erster = null;
   if (z.ordner) teile.push(el('p', { class: 'leise' }, 'Ordner – darin: ' + zeilen.filter(x => x.p.startsWith(z.p + '/') && x.tiefe === z.tiefe + 1).map(x => x.name + (x.ordner ? '/' : '')).join(', ')));
@@ -572,11 +584,24 @@ function linkeIn(knoten, nahe) {
   }
   return knoten;
 }
+// Startordner: Fortschritt „heute gebaut“
+function startZeigen() {
+  const ziel = Object.keys(BAUEN);
+  if (!ziel.length) { $('o-start').replaceChildren(); return; }
+  const fertig = ziel.length - FEHLT.size;
+  const teile = [el('b', {}, FEHLT.size ? `Heute gebaut: ${fertig} von ${ziel.length} Dateien` : `Alle ${ziel.length} Dateien gebaut – so sieht der Ordner am Abend aus`),
+    el('div', { class: 'balken' }, el('i', { style: `width:${Math.round(100 * fertig / ziel.length)}%` }))];
+  if (D.starthinweis) teile.push(el('p', { class: 'leise', style: 'margin:0' }, D.starthinweis));
+  if (FEHLT.size) teile.push(el('p', { class: 'leise', style: 'margin:0' }, 'Nach jedem Schritt das Dashboard neu bauen (start-mac.command oder start-windows.bat) – dann wird aus „fehlt noch“ „gebaut“.'));
+  $('o-start').replaceChildren(...teile);
+}
 let ofilter = 'alle';
 const merkmale = p => [HERKUNFT[p], ARTVON[p]].filter(Boolean);
-const passtO = p => ofilter === 'alle' || merkmale(p).includes(ofilter) || (ofilter === 'vortag' && p.startsWith('vom-vortag'));
+const passtO = p => ofilter === 'alle' || (ofilter === 'fehlt' && FEHLT.has(p)) || merkmale(p).includes(ofilter) || (ofilter === 'vortag' && p.startsWith('vom-vortag'));
 function ordnerZeigen() {
   const vorhanden = sortiert(Object.values(ARTVON).concat(Object.values(HERKUNFT)));
+  if (FEHLT.size) vorhanden.splice(1, 0, 'fehlt');
+  startZeigen();
   $('o-filter').replaceChildren(...['alle', ...vorhanden].map(f => {
     const b = el('button', { 'aria-pressed': f === ofilter, type: 'button' }, f === 'alle' ? 'Alles' : ARTEN[f]);
     if (f !== 'alle') b.prepend(el('i', { class: 'punkt art-' + f }));
@@ -584,9 +609,9 @@ function ordnerZeigen() {
     return b;
   }));
   $('baum').replaceChildren(...zeilen.map(z => {
-    const b = el('button', { style: `padding-left:${8 + z.tiefe * 18}px`, class: HERKUNFT[z.p] === 'neu' ? 'ist-neu' : '' }, el('span', { class: z.ordner ? 'ordner' : '' }, (z.ordner ? '▸ ' : '') + z.name + (z.ordner ? '/' : '')));
+    const b = el('button', { style: `padding-left:${8 + z.tiefe * 18}px`, class: (HERKUNFT[z.p] === 'neu' ? 'ist-neu' : HERKUNFT[z.p] === 'bauen' ? 'ist-bauen' : '') + (FEHLT.has(z.p) ? ' fehlt' : '') }, el('span', { class: z.ordner ? 'ordner' : '' }, (z.ordner ? '▸ ' : '') + z.name + (z.ordner ? '/' : '')));
     const m = z.ordner ? (z.p === 'vom-vortag' ? ['vortag'] : []) : merkmale(z.p);
-    if (m.length) b.append(el('span', { class: 'o-marken' }, m.map(x => x === 'neu' ? el('span', { class: 'legende-chip art-neu' }, 'neu') : chip(x))));
+    if (m.length) b.append(el('span', { class: 'o-marken' }, [...(FEHLT.has(z.p) ? [el('span', { class: 'legende-chip fehlt-chip' }, 'fehlt noch')] : []), ...m.map(x => x === 'neu' ? el('span', { class: 'legende-chip art-neu' }, 'neu') : x === 'bauen' ? el('span', { class: 'legende-chip art-bauen' }, 'baust du') : chip(x))]));
     const sichtbar = z.ordner ? zeilen.some(x => !x.ordner && x.p.startsWith(z.p + '/') && passtO(x.p)) : passtO(z.p);
     if (!sichtbar) b.classList.add('blass');
     b.dataset.pfad = z.p;

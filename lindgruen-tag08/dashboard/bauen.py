@@ -32,7 +32,7 @@ def pruefen(tag, folien):
             raise ValueError(f"folien.json: Folie {i} braucht nr, typ und daten")
 
 
-GRUNDGERUEST = {"index.html", "tag.json", "folien.json", "lernpfad.json", "roter-faden.json", "anleitungen.json", "begriffe.json", "LERNPFAD.md",
+GRUNDGERUEST = {"index.html", "tag.json", "folien.json", "lernpfad.json", "roter-faden.json", "anleitungen.json", "begriffe.json", "start.json", "LERNPFAD.md",
                 "LIESMICH.txt", "CLAUDE.md", "start-mac.command", "start-windows.bat"}
 
 
@@ -107,7 +107,7 @@ def bauen():
     baum, dateien = [], {}
     for d in sorted(PROJEKT.rglob("*")):
         teile = d.relative_to(PROJEKT).parts
-        if not d.is_file() or UNSICHTBAR & set(teile) or d.name == "index.html":
+        if not d.is_file() or UNSICHTBAR & set(teile) or d.name in {"index.html", ".gitkeep"}:
             continue
         pfad = "/".join(teile)
         baum.append(pfad)
@@ -117,6 +117,18 @@ def bauen():
         elif d.suffix.lower() in TEXT and d.stat().st_size < MAX_VORSCHAU * 2:
             dateien[pfad] = lesen(d)[:MAX_VORSCHAU]
     baum.append("index.html")
+
+    # Startordner: was baut der Student heute? (start.json: bauen = Pfade oder Ordner/, ziel = feste Liste im Startordner)
+    start = json.loads(lesen(PROJEKT / "start.json")) if (PROJEKT / "start.json").exists() else {}
+    regeln = [(b if isinstance(b, dict) else {"pfad": b}) for b in start.get("bauen", [])]
+    def regel_fuer(p):
+        return next((r for r in regeln if p == r["pfad"] or (r["pfad"].endswith("/") and p.startswith(r["pfad"]))), None)
+    ziel = start.get("ziel") or [p for p in baum if regel_fuer(p)]
+    fehlt = [p for p in ziel if p not in baum]
+    for p in fehlt:
+        baum.append(p)
+        dateien[p] = "Diese Datei baust du heute – sie fehlt noch.\nWie das geht, steht unten unter „So legst du das an“.\nDanach das Dashboard neu bauen (start-mac.command / start-windows.bat)."
+    bauen_wann = {p: (regel_fuer(p) or {}).get("wann", "") for p in ziel}
 
     lernpfad = None
     if (PROJEKT / "lernpfad.json").exists():
@@ -149,14 +161,15 @@ def bauen():
             for st in bg["stellen"]:
                 if st.get("datei") not in baum:
                     raise ValueError(f"begriffe.json: {name!r} nennt {st.get('datei')!r}, die Datei gibt es nicht")
-                if st.get("suche") and st["suche"] not in dateien.get(st["datei"], ""):
+                if st.get("suche") and st["datei"] not in fehlt and st["suche"] not in dateien.get(st["datei"], ""):
                     raise ValueError(f"begriffe.json: {name!r}: {st['suche']!r} steht nicht in {st['datei']}")
     if lernpfad is None:
         print("Hinweis: lernpfad.json fehlt oder ist leer – die Ansicht „Lernpfad“ wird ausgeblendet.")
 
     daten = json.dumps({"tag": tag, "folien": folien, "lernpfad": lernpfad, "roterfaden": roterfaden, "anleitungen": anleitungen, "begriffe": begriffe,
                         "arten": {p: a for p in baum if (a := art_von(p))},
-                        "herkunft": {p: h for p in baum if (h := herkunft_von(p))}, "baum": sorted(baum), "dateien": dateien},
+                        "herkunft": {p: h for p in baum if (h := ("bauen" if p in bauen_wann else herkunft_von(p)))},
+                        "bauen": bauen_wann, "fehlt": fehlt, "starthinweis": start.get("hinweis", ""), "baum": sorted(baum), "dateien": dateien},
                        ensure_ascii=False).replace("<", "\\u003c")
     seite = lesen(PROJEKT / "dashboard" / "seite.html")
     seite = (seite.replace("<!-- TAG-ANSICHTEN -->", ansichten)
@@ -164,7 +177,8 @@ def bauen():
                   .replace("__DATEN__", daten))
     (PROJEKT / "index.html").write_text(seite, encoding="utf-8")
     eigene = ansichten.count('class="ansicht')
-    print(f"index.html gebaut: Tag {tag['nummer']}, {len(folien)} Folien, {eigene} eigene Ansichten")
+    print(f"index.html gebaut: Tag {tag['nummer']}, {len(folien)} Folien, {eigene} eigene Ansichten"
+          + (f", heute zu bauen: {len(ziel)} Dateien, davon fehlen {len(fehlt)}" if ziel else ""))
 
 
 if __name__ == "__main__":

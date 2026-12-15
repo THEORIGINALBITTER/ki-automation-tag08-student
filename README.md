@@ -2,7 +2,13 @@
 
 1.8 Multi-Agent-Systeme · Lindgrün Haustechnik (fiktiv) · Mittwoch, 16. Dezember 2026
 
-**Download:** [zip/ki-automation-tag08-student.zip](zip/ki-automation-tag08-student.zip) – entpacken, Ordner `lindgruen-tag08` öffnen, `index.html` doppelklicken.
+**Startordner (morgens):** [zip/ki-automation-tag08-student.zip](zip/ki-automation-tag08-student.zip) – entpacken, Ordner `lindgruen-tag08` in Claude Code öffnen,
+`index.html` doppelklicken (oder `start-mac.command` / `start-windows.bat`).
 
-Inhalt: Dashboard mit Agenda, Folien, Übungen und Selbsttest sowie alle Arbeitsdateien des Tages.
+Material, Regeln und die Ergebnisse von gestern (`vom-vortag/`) liegen bereit. **29 Dateien baust du heute selbst** –
+Agenten, Skill, Übergaben, Team-Ordner. Im Dashboard unter „Ordnersystem“ stehen sie als „fehlt noch“, jeweils mit Anleitung.
+Nach jedem Schritt das Dashboard neu bauen: Dann wird aus „fehlt noch“ „gebaut“.
+
+**Lösung:** kommt am Ende des Tages. Bau erst selbst – dafür ist der Tag da.
+
 Alle Firmen, Personen und Daten sind erfunden (Lindgrün Haustechnik GmbH, fiktiv).
