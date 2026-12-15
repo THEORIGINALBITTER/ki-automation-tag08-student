@@ -260,7 +260,8 @@ const ansichten = [...document.querySelectorAll('.ansicht')];
 const LEGENDE = {};
 function zeige(id) {
   for (const a of ansichten) a.hidden = a.id !== id;
-  const kl = $('kopf-legende'), arten = LEGENDE[id] || [];
+  const sek = ansichten.find(x => x.id === id);
+  const kl = $('kopf-legende'), arten = LEGENDE[id] || (sek?.dataset.legende ? sek.dataset.legende.split(' ') : []);
   if (kl) { kl.hidden = !arten.length; kl.replaceChildren(el('span', {}, 'Legende:'), ...arten.map(chip)); }
   for (const b of $('nav').children) b.setAttribute('aria-pressed', b.dataset.ziel === id);
   history.replaceState(null, '', '#' + id);
@@ -792,6 +793,8 @@ if (!lp?.stationen?.length) {
   LEGENDE.ordner = sortiert([...Object.values(HERKUNFT), ...Object.values(ARTVON)]);
 }
 zeige(ansichten.some(a => '#' + a.id === location.hash) ? location.hash.slice(1) : ansichten[0].id);
+// Eigene Ansichten: data-verlinken macht Pfade und Begriffe klickbar (springen ins Ordnersystem)
+for (const n of document.querySelectorAll('[data-verlinken]')) linkeIn(n);
 </script>
 </body>
 </html>

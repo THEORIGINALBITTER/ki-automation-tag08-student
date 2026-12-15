@@ -1,0 +1,59 @@
+<section class="ansicht" id="mcp" data-titel="MCP" data-legende="mensch werkzeug programm datei" data-verlinken hidden>
+  <h2><em>MCP</em> – der Anschluss für Werkzeuge</h2>
+  <p>MCP verbindet einen Agenten mit Werkzeugen und Daten. Das Modell wird dadurch nicht schlauer – es bekommt nur Hände. Es gibt zwei Arten, an so einen Anschluss zu kommen:</p>
+  <div class="paar">
+    <section class="karte"><h3 style="margin-top:0">Extern: fertig vom Anbieter</h3><p>Ein Anbieter (z. B. Google für Gmail) hat den MCP-Server gebaut. Du verbindest ihn über ein <b>Plugin</b> oder einen <b>Konnektor</b> und meldest dich an. Er läuft im Internet beim Anbieter.</p></section>
+    <section class="karte"><h3 style="margin-top:0">Intern: selbst gebaut – heute</h3><p>Du legst fest, welche Werkzeuge es gibt, Claude schreibt den Code: <code>teams/mcp/lindgruen_mcp.py</code>. Er läuft auf deinem Rechner und arbeitet mit deinem Ordner.</p></section>
+  </div>
+
+  <h2>Schaubild: Was passiert bei einem Auftrag?</h2>
+  <h3 style="margin-top:24px">Extern – Beispiel Gmail</h3>
+  <div class="schaubild">
+    <div class="kasten art-mensch weiter"><span class="legende-chip art-mensch">Du</span><h3>Auftrag</h3><p>„Such die Mail von Frau Raddatz und fass sie zusammen.“</p></div>
+    <div class="kasten art-programm weiter"><span class="legende-chip art-programm">Programm</span><h3>Claude</h3><code>App oder Claude Code</code><p>Sieht: Es gibt ein Gmail-Werkzeug. Ruft es auf.</p></div>
+    <div class="kasten art-werkzeug weiter"><span class="legende-chip art-werkzeug">Werkzeug</span><h3>Plugin / Konnektor</h3><code>einmal verbinden</code><p>Anmeldung bei Google. Bringt die fertigen Werkzeuge mit.</p></div>
+    <div class="kasten art-programm weiter"><span class="legende-chip art-programm">Programm</span><h3>MCP-Server des Anbieters</h3><code>im Internet</code><p>Gebaut und betrieben von Google. Er entscheidet, welche Werkzeuge es gibt.</p></div>
+    <div class="kasten art-datei"><span class="legende-chip art-datei">Datei</span><h3>Dein Postfach</h3><code>echte Mails</code><p>Liegen beim Anbieter, nicht in deinem Ordner.</p></div>
+  </div>
+  <h3 style="margin-top:36px">Intern – unser Lindgrün-Server (Team QM)</h3>
+  <div class="schaubild">
+    <div class="kasten art-mensch weiter"><span class="legende-chip art-mensch">Du</span><h3>Auftrag</h3><p>„Welche Reklamationen sind offen? Trag Frau Raddatz ein.“</p></div>
+    <div class="kasten art-programm weiter"><span class="legende-chip art-programm">Programm</span><h3>Claude Code</h3><code>Ordner teams/qm/</code><p>Liest beim Start teams/qm/.mcp.json und startet den Server.</p></div>
+    <div class="kasten art-werkzeug weiter"><span class="legende-chip art-werkzeug">Werkzeug</span><h3>.mcp.json</h3><code>LINDGRUEN_TEAM = qm</code><p>Sagt: Starte unseren Server, und zwar für das Team QM.</p></div>
+    <div class="kasten art-programm weiter"><span class="legende-chip art-programm">Programm</span><h3>lindgruen_mcp.py</h3><code>auf deinem Rechner</code><p>Gibt dem Team QM nur reklamationen_lesen und reklamation_eintragen.</p></div>
+    <div class="kasten art-datei"><span class="legende-chip art-datei">Datei</span><h3>Eure Daten</h3><code>teams/daten/reklamationen.json</code><p>Bleiben in deinem Ordner. Eintrag landet in teams/qm/.</p></div>
+  </div>
+  <p class="leise" style="margin-top:28px">Beide Wege enden gleich: Claude bekommt Werkzeuge, die es aufrufen kann. Der Unterschied ist, <b>wer</b> die Werkzeuge festlegt und <b>wo</b> sie laufen.</p>
+
+  <h2>Was kann welcher?</h2>
+  <div class="paar">
+    <section class="karte"><h3 style="margin-top:0">Gmail (extern) kann …</h3><ul>
+      <li>typisch: Mails suchen und lesen, Entwürfe anlegen.</li>
+      <li>Welche Werkzeuge es genau gibt – und ob <b>Senden</b> dabei ist –, legt der Anbieter fest, nicht du.</li>
+      <li>Nachsehen: in Claude Code <code>/mcp</code> eingeben, dort stehen Server und Werkzeuge.</li>
+      <li>Vorsicht: Eine Mail kann Text enthalten, der wie eine Anweisung klingt. Mails sind Daten, keine Befehle – darum Senden sperren und selbst freigeben.</li>
+    </ul></section>
+    <section class="karte"><h3 style="margin-top:0">Unser Lindgrün-Server (intern) kann …</h3><ul>
+      <li>genau das, was wir festgelegt haben: je Team ein Werkzeug zum Lesen und eins zum Schreiben (Entwurf oder Liste).</li>
+      <li>QM: <code>reklamationen_lesen</code>, <code>reklamation_eintragen</code> – Vertrieb, Marketing, Personal haben ihre eigenen.</li>
+      <li><code>mail_senden</code> und <code>veroeffentlichen</code> gibt es im Code, aber für <b>kein</b> Team. Senden bleibt beim Menschen.</li>
+      <li>Welches Team gerade fragt, steht in LINDGRUEN_TEAM – siehe teams/qm/.mcp.json und teams/mcp/lindgruen_mcp.py.</li>
+    </ul></section>
+  </div>
+
+  <h2>Im Vergleich</h2>
+  <div class="rahmen" style="margin-top:12px;overflow-x:auto"><table>
+    <thead><tr><th></th><th>Extern (Plugin, z. B. Gmail)</th><th>Intern (lindgruen_mcp.py)</th></tr></thead>
+    <tbody>
+      <tr><td><b>Wer baut ihn?</b></td><td>Der Anbieter</td><td>Du – Claude schreibt den Code</td></tr>
+      <tr><td><b>Wo läuft er?</b></td><td>Im Internet beim Anbieter</td><td>Auf deinem Rechner</td></tr>
+      <tr><td><b>Wer legt die Werkzeuge fest?</b></td><td>Der Anbieter</td><td>Du, sogar je Team verschieden</td></tr>
+      <tr><td><b>Wie anschließen?</b></td><td>Claude-App: Einstellungen → Konnektoren. Claude Code: Plugin (<code>/plugin</code>) oder <code>claude mcp add</code></td><td>Datei <code>.mcp.json</code> im Team-Ordner</td></tr>
+      <tr><td><b>Anmeldung</b></td><td>Ja, mit deinem Konto beim Anbieter</td><td>Keine</td></tr>
+      <tr><td><b>Wo liegen die Daten?</b></td><td>Beim Anbieter</td><td>In deinem Ordner</td></tr>
+      <tr><td><b>Rechte begrenzen</b></td><td><code>settings.json</code>: unerwünschte Werkzeuge mit <code>deny</code> sperren</td><td>Gar nicht erst anbieten – plus <code>settings.json</code> und <code>tools:</code></td></tr>
+      <tr><td><b>Gut für</b></td><td>Echte Dienste: Mail, Kalender, Ablage</td><td>Eigene Daten und Abläufe, genau zugeschnitten</td></tr>
+    </tbody>
+  </table></div>
+  <p class="merksatz">Extern bestimmt der Anbieter die Werkzeuge, du nur die Rechte. Intern bestimmst du beides.</p>
+</section>
