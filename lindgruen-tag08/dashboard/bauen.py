@@ -43,6 +43,12 @@ def lernpfad_pruefen(lp, baum):
         for pfad in s.get("dateien", []):
             if pfad not in baum:
                 raise ValueError(f"lernpfad.json: Station {i} nennt {pfad!r}, die Datei gibt es nicht")
+        arten = {"agent", "skill", "werkzeug", "datei", "regel", "programm", "modell", "mensch"}
+        for k, kasten in enumerate(s.get("schaubild", []), 1):
+            if not kasten.get("titel") or kasten.get("art") not in arten:
+                raise ValueError(f"lernpfad.json: Station {i}, Schaubild-Kasten {k} braucht titel und art ({', '.join(sorted(arten))})")
+            if kasten.get("datei") and kasten["datei"] not in baum:
+                raise ValueError(f"lernpfad.json: Station {i}, Schaubild-Kasten {k} nennt {kasten['datei']!r}, die Datei gibt es nicht")
         c = s.get("check")
         if c is not None:
             if not c.get("frage") or not isinstance(c.get("optionen"), list) or len(c["optionen"]) < 2:
