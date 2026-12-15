@@ -61,6 +61,17 @@ tools: Read, mcp__lindgruen__reklamationen_lesen, mcp__lindgruen__reklamation_ei
       <p class="leise">Datei: teams/qm/.claude/settings.json – gilt für alle im Ordner.</p></section>
   </div>
   <p style="margin-top:12px"><b>Merke:</b> In <code>tools:</code> steht <b>was</b> – die Stufe steht nicht dort. Ein Werkzeug, das in <code>tools:</code> fehlt, ist für diesen Agenten so gut wie blockiert. Am sichersten ist der dritte Weg: Was der Server gar nicht anbietet, gibt es nicht (mail_senden hat bei uns kein Team).</p>
+
+  <h2>Wer heißt wie? <em>Werkzeug</em>, Agent, Skill</h2>
+  <p>Die Namen in <code>"allow"</code>, <code>"ask"</code> und <code>"deny"</code> sind <b>nicht</b> die Namen der Agenten oder Skills. In den Rechte-Listen stehen nur <b>Werkzeuge</b>.</p>
+  <div class="rahmen" style="margin-top:12px;overflow-x:auto"><table>
+    <tr><th>Was</th><th>Name (Beispiel)</th><th>Woher kommt der Name?</th><th>In allow / ask / deny?</th><th>So benutzt du es</th></tr>
+    <tr><td><b>Werkzeug vom MCP-Server</b></td><td><code>mcp__lindgruen__reklamationen_lesen</code></td><td><code>mcp__</code> + Servername aus teams/qm/.mcp.json + Werkzeug aus teams/mcp/lindgruen_mcp.py</td><td><b>Ja</b> – und in <code>tools:</code></td><td>Claude ruft es selbst auf</td></tr>
+    <tr><td><b>Eingebautes Werkzeug</b></td><td><code>Read</code>, <code>Bash</code></td><td>Kommt mit Claude Code</td><td><b>Ja</b> – z. B. Bash in deny</td><td>Claude ruft es selbst auf</td></tr>
+    <tr><td><b>Agent</b></td><td><code>pruef-agent</code></td><td><code>name:</code> in .claude/agents/pruef-agent.md</td><td>Nein</td><td>„Lass den pruef-agent den Entwurf prüfen.“</td></tr>
+    <tr><td><b>Skill</b></td><td><code>macher-pruefer</code></td><td><code>name:</code> in .claude/skills/macher-pruefer/SKILL.md</td><td>Nein</td><td><code>/macher-pruefer raddatz</code></td></tr>
+  </table></div>
+  <p style="margin-top:12px"><b>So hängt es zusammen:</b> Der <b>Skill</b> sagt, welcher <b>Agent</b> wann dran ist. Der Agent hat in <code>tools:</code> seine <b>Werkzeuge</b>. Und settings.json legt für jedes Werkzeug die Stufe fest.</p>
   </div>
 
   <h2>Euer <em>Rechte-Steckbrief</em> – mit fertigem Code</h2>
