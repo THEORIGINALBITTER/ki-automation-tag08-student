@@ -109,6 +109,11 @@ details>div{padding-bottom:14px}
 #o-anleitung h4{margin:0 0 6px;font-size:16px}#o-anleitung ol{margin:6px 0 0;padding-left:1.3em}#o-anleitung li{margin:4px 0}
 #o-anleitung .sag{border-left:3px solid var(--akzent);background:var(--bg);border-radius:0 8px 8px 0;padding:8px 12px;margin-top:10px}
 #o-anleitung .sag button{min-height:32px;padding:4px 10px;font-size:13px;margin-top:6px}
+.o-link{color:var(--akzent);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
+.begriff-link{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:color-mix(in srgb,var(--akzent) 10%,transparent);border-radius:4px;padding:0 3px;text-decoration:none}
+#o-inhalt .treffer{background:color-mix(in srgb,var(--akzent) 22%,transparent);outline:1px solid var(--akzent);border-radius:2px}
+.begriff{border:2px solid var(--akzent);border-radius:10px;padding:10px 14px;margin:10px 0}.begriff>b{font-family:ui-monospace,Menlo,Consolas,monospace}
+.begriff p{margin-top:4px}.begriff .stellen{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}.begriff .stellen a{color:var(--akzent)}.begriff .stellen a.hier{font-weight:700;text-decoration:none}
 .legende-chip{outline:1px solid var(--bg)}
 #o-filter .punkt{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--art);margin-right:7px}
 .legende-chip{background:var(--art);color:var(--flaeche);border-color:var(--art)}
@@ -472,13 +477,100 @@ function anleitungZeigen(p) {
   const a = p && anleitungFuer(p);
   if (!a) { $('o-anleitung').replaceChildren(); return; }
   const teile = [el('h4', {}, a.titel), el('ol', {}, (a.schritte || []).map(x => el('li', {}, htmlZeile(x))))];
-  if (a.beispiel) teile.push(el('p', { class: 'leise', style: 'margin-top:10px' }, 'Beispiel:'), el('pre', {}, a.beispiel));
+  if (a.beispiel) teile.push(el('p', { class: 'leise', style: 'margin-top:10px' }, 'Beispiel:'), el('pre', { 'data-kein-link': '' }, a.beispiel));
   if (a.sag) {
     const knopf = el('button', { type: 'button' }, 'Satz kopieren');
     knopf.onclick = () => navigator.clipboard?.writeText(a.sag).then(() => { knopf.textContent = 'Kopiert'; }, () => {});
     teile.push(el('div', { class: 'sag' }, el('b', {}, 'Das kannst du Claude sagen:'), el('p', {}, a.sag), knopf));
   }
   $('o-anleitung').replaceChildren(...teile);
+  linkeIn($('o-anleitung'), p);
+}
+// Datei (oder Ordner) im Ordnersystem zeigen – optional mit hervorgehobener Stelle und Erklärung eines Begriffs
+function dateiZeigen(p, opt = {}) {
+  const z = zeilen.find(x => x.p === p);
+  if (!z) return;
+  if (!passtO(p) && !z.ordner) { ofilter = 'alle'; ordnerZeigen(); }
+  let knopf = null;
+  for (const x of $('baum').children) { const an = x.dataset.pfad === p; x.setAttribute('aria-current', an); if (an) knopf = x; }
+  const m = z.ordner ? (z.p === 'vom-vortag' ? ['vortag'] : []) : merkmale(z.p);
+  $('o-pfad').textContent = z.p + (z.ordner ? '/' : '');
+  const text = dateien[z.p];
+  const teile = [];
+  if (m.length) teile.push(el('p', { class: 'o-marken', style: 'margin:6px 0 0' }, m.map(chip)));
+  if (opt.begriff) teile.push(begriffKasten(opt.begriff, p));
+  let erster = null;
+  if (z.ordner) teile.push(el('p', { class: 'leise' }, 'Ordner – darin: ' + zeilen.filter(x => x.p.startsWith(z.p + '/') && x.tiefe === z.tiefe + 1).map(x => x.name + (x.ordner ? '/' : '')).join(', ')));
+  else if (text == null) teile.push(el('p', { class: 'leise' }, 'Keine Vorschau (Binärdatei oder zu groß).'));
+  else {
+    const pre = el('pre');
+    text.split('\n').forEach((zeile, i, alle) => {
+      const treffer = opt.suche && zeile.includes(opt.suche);
+      const span = el('span', treffer ? { class: 'treffer' } : {}, zeile + (i < alle.length - 1 ? '\n' : ''));
+      if (treffer && !erster) erster = span;
+      pre.append(span);
+    });
+    teile.push(pre);
+  }
+  $('o-inhalt').replaceChildren(...teile);
+  anleitungZeigen(z.ordner ? null : z.p);
+  const det = $('o-detail'), inh = $('o-inhalt');
+  inh.scrollTop = 0; det.scrollTop = 0;
+  if (erster) {
+    const pre = erster.parentElement;
+    pre.scrollTop = Math.max(0, erster.offsetTop - pre.offsetTop - pre.clientHeight / 2);
+    inh.scrollTop = Math.max(0, pre.offsetTop - inh.offsetTop + erster.offsetTop - pre.offsetTop - pre.scrollTop - inh.clientHeight / 2);
+  }
+  knopf?.scrollIntoView({ block: 'center' });
+  if (innerWidth <= 900) $('o-detail').scrollIntoView();
+}
+
+// Begriffe (begriffe.json des Tages): Name -> erklaerung + stellen [{datei, suche, rolle}]
+const BEGRIFFE = D.begriffe || {};
+function begriffKasten(name, aktuell) {
+  const b = BEGRIFFE[name];
+  return el('div', { class: 'begriff' }, el('b', {}, name), el('p', {}, b.erklaerung || ''),
+    el('p', { class: 'stellen' }, b.stellen.map(st => {
+      const a = el('a', { href: '#', class: st.datei === aktuell ? 'hier' : '' }, (st.rolle ? st.rolle + ': ' : '') + st.datei);
+      a.onclick = e => { e.preventDefault(); dateiZeigen(st.datei, { suche: st.suche, begriff: name }); };
+      return a;
+    })));
+}
+function begriffOeffnen(name) {
+  const st = BEGRIFFE[name].stellen[0];
+  zeige('ordner');
+  dateiZeigen(st.datei, { suche: st.suche, begriff: name });
+}
+
+// Pfade und Begriffe in einem Text klickbar machen
+function pfadFinden(t, nahe) {
+  t = t.replace(/^\.\//, '').replace(/\/$/, '');
+  const alle = zeilen.map(z => z.p);
+  if (alle.includes(t)) return t;
+  const kandidaten = alle.filter(p => p.endsWith('/' + t));
+  if (!kandidaten.length) return null;
+  const gemeinsam = p => { let i = 0; while (i < p.length && p[i] === (nahe || '')[i]) i++; return i; };
+  return kandidaten.sort((a, b) => gemeinsam(b) - gemeinsam(a) || a.length - b.length)[0];
+}
+function linkeIn(knoten, nahe) {
+  const namen = Object.keys(BEGRIFFE).sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (/\w$/.test(n) && !n.endsWith('_') ? '\\b' : ''));
+  const muster = new RegExp((namen.length ? '(?<![\\w])(' + namen.join('|') + ')|' : '') + '((?:\\.?[\\w-]+\\/)*\\.?[\\w-]+\\.(?:json|md|py|txt|csv)|(?:\\.?[\\w-]+\\/)+)', 'g');
+  const texte = [];
+  const gang = document.createTreeWalker(knoten, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('[data-kein-link], a, button') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  while (gang.nextNode()) texte.push(gang.currentNode);
+  for (const t of texte) {
+    const inhalt = t.nodeValue; let rest = 0, m; const frag = document.createDocumentFragment(); let geaendert = false;
+    muster.lastIndex = 0;
+    while ((m = muster.exec(inhalt))) {
+      let link = null;
+      if (m[1]) { link = el('a', { href: '#', class: 'o-link begriff-link', title: 'Wo kommt das her?' }, m[1]); const n = m[1]; link.onclick = e => { e.preventDefault(); begriffOeffnen(n); }; }
+      else { const ziel = pfadFinden(m[2], nahe); if (ziel) { link = el('a', { href: '#', class: 'o-link', title: ziel }, m[2]); link.onclick = e => { e.preventDefault(); zeige('ordner'); dateiZeigen(ziel); }; } }
+      if (!link) continue;
+      frag.append(inhalt.slice(rest, m.index), link); rest = m.index + m[0].length; geaendert = true;
+    }
+    if (geaendert) { frag.append(inhalt.slice(rest)); t.replaceWith(frag); }
+  }
+  return knoten;
 }
 let ofilter = 'alle';
 const merkmale = p => [HERKUNFT[p], ARTVON[p]].filter(Boolean);
@@ -497,15 +589,8 @@ function ordnerZeigen() {
     if (m.length) b.append(el('span', { class: 'o-marken' }, m.map(x => x === 'neu' ? el('span', { class: 'legende-chip art-neu' }, 'neu') : chip(x))));
     const sichtbar = z.ordner ? zeilen.some(x => !x.ordner && x.p.startsWith(z.p + '/') && passtO(x.p)) : passtO(z.p);
     if (!sichtbar) b.classList.add('blass');
-    b.onclick = () => {
-      for (const x of $('baum').children) x.setAttribute('aria-current', x === b);
-      $('o-pfad').textContent = z.p + (z.ordner ? '/' : '');
-      const text = dateien[z.p];
-      $('o-inhalt').replaceChildren(...(m.length ? [el('p', { class: 'o-marken', style: 'margin:6px 0 0' }, m.map(chip))] : []),
-        z.ordner ? el('p', { class: 'leise' }, 'Ordner') : text != null ? el('pre', {}, text) : el('p', { class: 'leise' }, 'Keine Vorschau (Binärdatei oder zu groß).'));
-      anleitungZeigen(z.ordner ? null : z.p);
-      if (innerWidth <= 900) $('o-detail').scrollIntoView();
-    };
+    b.dataset.pfad = z.p;
+    b.onclick = () => dateiZeigen(z.p);
     return b;
   }));
 }
