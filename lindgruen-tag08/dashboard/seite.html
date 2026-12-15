@@ -441,11 +441,11 @@ const ANLEITUNG = {
     sag: 'Schreib mir eine CLAUDE.md für diesen Ordner: kurze Ordnerübersicht und die Regeln „nichts erfinden, was fehlt ist null“ und „nichts senden ohne mein Ja“.' },
   settings: { titel: 'So legst du die Rechte an (settings.json)', schritte: [
     'Im Projektordner <code>.claude/settings.json</code> anlegen.',
-    'Unter <code>permissions</code> → <code>allow</code> stehen Werkzeuge, die ohne Rückfrage laufen dürfen.',
-    'Unter <code>deny</code> stehen Werkzeuge, die gesperrt sind – auch wenn jemand im Chat darum bittet.',
-    'Alles andere fragt Claude vorher. Faustregel: lesen erlauben, senden und löschen sperren.'],
-    beispiel: '{\n  "permissions": {\n    "allow": ["mcp__lindgruen__reklamationen_lesen"],\n    "deny":  ["mcp__lindgruen__mail_senden", "Bash", "WebFetch"]\n  }\n}',
-    sag: 'Leg mir eine .claude/settings.json an: erlaube nur reklamationen_lesen und reklamation_eintragen vom Server lindgruen, sperre mail_senden, Bash und WebFetch.' },
+    'Unter <code>permissions</code> drei Listen – die drei Stufen: <code>allow</code> = immer erlauben, <code>ask</code> = immer fragen, <code>deny</code> = blockiert (auch wenn jemand im Chat darum bittet).',
+    'Faustregel: lesen → allow, schreiben → ask, senden, veröffentlichen, löschen → deny. Was in keiner Liste steht, fragt Claude ebenfalls.',
+    'Nicht verwechseln: <code>tools:</code> im Agenten-Steckbrief sagt, WELCHE Werkzeuge ein Agent hat. Die Stufe steht hier.'],
+    beispiel: '{\n  "permissions": {\n    "allow": ["mcp__lindgruen__reklamationen_lesen"],\n    "ask":   ["mcp__lindgruen__reklamation_eintragen"],\n    "deny":  ["mcp__lindgruen__mail_senden", "Bash", "WebFetch"]\n  }\n}',
+    sag: 'Leg mir eine .claude/settings.json an: erlaube reklamationen_lesen, frag bei reklamation_eintragen nach, sperre mail_senden, veroeffentlichen, Bash und WebFetch (alles vom Server lindgruen).' },
   mcpjson: { titel: 'So verbindest du einen MCP-Server (.mcp.json)', schritte: [
     'Im Ordner, in dem das Team arbeitet, eine Datei <code>.mcp.json</code> anlegen.',
     'Unter <code>mcpServers</code> den Server eintragen: Name, Befehl zum Starten (<code>command</code>, <code>args</code>) und Einstellungen (<code>env</code>), z. B. welches Team.',
