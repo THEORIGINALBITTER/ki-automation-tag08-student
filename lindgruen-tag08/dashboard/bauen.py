@@ -32,7 +32,7 @@ def pruefen(tag, folien):
             raise ValueError(f"folien.json: Folie {i} braucht nr, typ und daten")
 
 
-GRUNDGERUEST = {"index.html", "tag.json", "folien.json", "lernpfad.json", "roter-faden.json", "anleitungen.json", "begriffe.json", "start.json", "korrekturen.json", "LERNPFAD.md",
+GRUNDGERUEST = {"index.html", "tag.json", "folien.json", "lernpfad.json", "roter-faden.json", "anleitungen.json", "begriffe.json", "start.json", "korrekturen.json", "selbsttest.json", "LERNPFAD.md",
                 "LIESMICH.txt", "CLAUDE.md", "start-mac.command", "start-windows.bat"}
 
 
@@ -162,6 +162,19 @@ def bauen():
                 raise ValueError(f"korrekturen.json: Folie {nr} gibt es nicht")
             if not k.get("text"):
                 raise ValueError(f"korrekturen.json: Folie {nr} braucht text")
+    selbsttest = {}
+    if (PROJEKT / "selbsttest.json").exists():
+        selbsttest = json.loads(lesen(PROJEKT / "selbsttest.json"))
+        for i, fr in enumerate(selbsttest.get("fragen", []), 1):
+            if not fr.get("frage"):
+                raise ValueError(f"selbsttest.json: Frage {i} braucht frage")
+            if fr.get("schritte"):
+                continue
+            opt, rich = (fr.get("zeilen"), fr.get("fehler")) if fr.get("zeilen") else (fr.get("optionen"), fr.get("richtig"))
+            if not opt or not rich or any(not isinstance(r, int) or r < 0 or r >= len(opt) for r in rich):
+                raise ValueError(f"selbsttest.json: Frage {i} braucht optionen + richtig (oder zeilen + fehler, oder schritte) mit gültigen Nummern")
+            if fr.get("datei") and fr["datei"] not in baum:
+                raise ValueError(f"selbsttest.json: Frage {i}: Datei {fr['datei']!r} gibt es nicht")
     begriffe = {}
     if (PROJEKT / "begriffe.json").exists():
         begriffe = json.loads(lesen(PROJEKT / "begriffe.json"))
@@ -176,7 +189,7 @@ def bauen():
     if lernpfad is None:
         print("Hinweis: lernpfad.json fehlt oder ist leer – die Ansicht „Lernpfad“ wird ausgeblendet.")
 
-    daten = json.dumps({"tag": tag, "folien": folien, "lernpfad": lernpfad, "roterfaden": roterfaden, "anleitungen": anleitungen, "begriffe": begriffe, "korrekturen": korrekturen,
+    daten = json.dumps({"tag": tag, "folien": folien, "lernpfad": lernpfad, "roterfaden": roterfaden, "anleitungen": anleitungen, "begriffe": begriffe, "korrekturen": korrekturen, "selbsttest": selbsttest,
                         "arten": {p: a for p in baum if (a := art_von(p))},
                         "herkunft": {p: h for p in baum if (h := ("bauen" if p in bauen_wann else herkunft_von(p)))},
                         "bauen": bauen_wann, "fehlt": fehlt, "starthinweis": start.get("hinweis", ""), "baum": sorted(baum), "dateien": dateien},

@@ -140,7 +140,7 @@ details>div{padding-bottom:14px}
 .lp-fuss{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:24px}
 /* Selbsttest */
 .frage{background:var(--flaeche);border-radius:12px;padding:16px 20px;margin-top:12px}
-.frage .optionen{display:grid;gap:8px;margin-top:10px}
+.frage .optionen{display:grid;gap:8px;margin-top:10px}.frage>.marke{display:table;margin-bottom:8px}#fragen-extra>h2{margin:56px 0 10px}.reihe-ziel{margin:10px 0 0;padding-left:1.6em;min-height:8px}.reihe-ziel li{background:color-mix(in srgb,#2e7d32 10%,var(--flaeche));border:1px solid #2e7d32;border-radius:8px;padding:6px 12px;margin:6px 0}.reihe-vorrat{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.reihe-vorrat button.falsch{animation:wackeln .3s}.reihe-knoepfe{display:flex;gap:8px;margin-top:14px}.reihe-gut{color:light-dark(#1b7f3b,#5fd38a);font-weight:600}@keyframes wackeln{25%{translate:-4px}75%{translate:4px}}.st-stand{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--flaeche);border-radius:12px;padding:12px 20px;margin-top:16px}.st-stand .balken{flex:1 1 200px;height:10px;border-radius:5px;background:var(--linie);overflow:hidden}.st-stand .balken i{display:block;height:100%;background:light-dark(#1b7f3b,#5fd38a)}#fragen-extra h3,#fragen h3{margin-top:32px}.st-erkl p{margin-top:6px}
 .frage button.richtig{border-color:#2e7d32;box-shadow:inset 0 0 0 2px #2e7d32}
 .frage button.falsch{border-color:var(--akzent);box-shadow:inset 0 0 0 2px var(--akzent)}
 /* Ordnersystem */
@@ -212,9 +212,11 @@ details>div{padding-bottom:14px}
 <!-- TAG-ANSICHTEN -->
 
 <section class="ansicht" id="selbsttest" data-titel="Selbsttest" hidden>
-  <h2>Teste dich</h2>
-  <p class="leise">Die Abfragen aus dem Unterricht. Klick auf eine Antwort.</p>
+  <h2>Teste <em>dich</em></h2>
+  <p class="leise">Klick auf eine Antwort. Gezählt wird dein erster Klick je Frage.</p>
+  <div id="st-stand" class="st-stand"></div>
   <div id="fragen"></div>
+  <div id="fragen-extra"></div>
 </section>
 
 <section class="ansicht" id="gelernt" data-titel="Heute gelernt" hidden>
@@ -390,25 +392,84 @@ folienListe();
 
 // Selbsttest
 // Formate: quiz (optionen/richtig), fehler_finden (zeilen/fehler), reihenfolge (schritte)
+const stZahl = { gesamt: 0, beantwortet: 0, richtig: 0 };
+// Reihenfolge interaktiv: Schritte der Reihe nach anklicken; falscher Klick wird rot, „Neu starten“ mischt neu
 const reihenfolge = (a) => {
-  const gemischt = a.schritte.map((s, i) => [s, i]).sort((x, y) => ((x[1] * 7 + 3) % a.schritte.length) - ((y[1] * 7 + 3) % a.schritte.length));
-  const loesung = el('ol', { hidden: '' }, a.schritte.map(s => el('li', {}, akzent(s))));
-  const b = el('button', {}, 'Lösung zeigen');
-  b.onclick = () => { loesung.hidden = false; b.hidden = true; };
-  return el('div', { class: 'frage' }, el('b', {}, akzent(a.frage)), el('ul', {}, gemischt.map(([s]) => el('li', {}, akzent(s)))), b, loesung);
+  stZahl.gesamt++;
+  const box = el('div', { class: 'frage reihe' });
+  let gezaehlt = false;
+  function start() {
+    let naechster = 0, fehler = 0;
+    const ziel = el('ol', { class: 'reihe-ziel' });
+    const hinweis = el('p', { class: 'leise' }, 'Klick die Schritte in der richtigen Reihenfolge an.');
+    const gemischt = a.schritte.map((t, i) => [t, i]).sort(() => Math.random() - 0.5);
+    if (gemischt.every(([, i], k) => i === k)) gemischt.reverse();
+    const vorrat = el('div', { class: 'reihe-vorrat' }, gemischt.map(([t, i]) => {
+      const b = el('button', { type: 'button' }, akzent(t));
+      b.onclick = () => {
+        if (i === naechster) {
+          b.remove(); ziel.append(el('li', {}, akzent(t))); naechster++;
+          if (naechster === a.schritte.length) {
+            hinweis.textContent = fehler ? `Geschafft – mit ${fehler} Fehlklick${fehler > 1 ? 's' : ''}.` : 'Alles richtig – auf Anhieb!';
+            hinweis.className = fehler ? 'leise' : 'reihe-gut';
+            if (a.erklaerung) hinweis.append(' ', a.erklaerung);
+            if (!gezaehlt) { gezaehlt = true; stZahl.beantwortet++; if (!fehler) stZahl.richtig++; stZeigen(); }
+          } else hinweis.textContent = 'Richtig. Weiter mit Schritt ' + (naechster + 1) + '.';
+        } else {
+          fehler++; b.classList.remove('falsch'); void b.offsetWidth; b.classList.add('falsch');
+          hinweis.textContent = 'Noch nicht – welcher Schritt kommt als Nummer ' + (naechster + 1) + '?';
+        }
+      };
+      return b;
+    }));
+    const neu = el('button', { type: 'button', class: 'reihe-neu' }, '↻ Neu starten');
+    neu.onclick = start;
+    const loesung = el('button', { type: 'button' }, 'Lösung zeigen');
+    loesung.onclick = () => { vorrat.replaceChildren(); ziel.replaceChildren(...a.schritte.map(t => el('li', {}, akzent(t)))); hinweis.textContent = 'So ist die Reihenfolge.'; hinweis.className = 'leise'; };
+    box.replaceChildren(el('span', { class: 'marke' }, 'Sortieren'), el('b', {}, akzent(a.frage)), hinweis, ziel, vorrat, el('div', { class: 'reihe-knoepfe' }, neu, loesung));
+  }
+  start();
+  return box;
 };
-$('fragen').replaceChildren(...nachTyp('abfrage').map(f => f.daten.abfrage).filter(a => a && (a.optionen?.length || a.zeilen?.length || a.schritte?.length)).map(a0 => {
+const stZeigen = () => {
+  const r = el('button', { type: 'button' }, 'Neu beginnen');
+  r.onclick = () => fragenBauen();
+  $('st-stand').replaceChildren(el('b', {}, `${stZahl.beantwortet} von ${stZahl.gesamt} beantwortet · ${stZahl.richtig} richtig`),
+    el('div', { class: 'balken' }, el('i', { style: `width:${stZahl.gesamt ? Math.round(100 * stZahl.richtig / stZahl.gesamt) : 0}%` })), r);
+};
+function frageBox(a0, zusatz = []) {
   if (a0.schritte?.length) return reihenfolge(a0);
   const a = a0.zeilen ? { ...a0, optionen: a0.zeilen, richtig: a0.fehler } : a0;
-  const erkl = el('p', { class: 'leise', hidden: '' }, akzent(a.erklaerung || ''));
+  stZahl.gesamt++;
+  const erkl = el('div', { class: 'leise st-erkl', hidden: '' }, el('p', {}, akzent(a.erklaerung || '')));
+  if (a.datei) { const l = el('a', { href: '#', class: 'o-link' }, a.datei); l.onclick = e => { e.preventDefault(); zeige('ordner'); dateiZeigen(a.datei); }; erkl.append(el('p', {}, 'Nachsehen: ', l)); }
+  let erster = true;
   const knoepfe = a.optionen.map((o, i) => {
     const b = el('button', {}, akzent(o));
-    b.onclick = () => { b.classList.add((a.richtig || []).includes(i) ? 'richtig' : 'falsch'); erkl.hidden = false; };
+    b.onclick = () => {
+      const ok = (a.richtig || []).includes(i);
+      b.classList.add(ok ? 'richtig' : 'falsch'); erkl.hidden = false;
+      if (erster) { erster = false; stZahl.beantwortet++; if (ok) stZahl.richtig++; stZeigen(); }
+    };
     return b;
   });
-  return el('div', { class: 'frage' }, el('b', {}, akzent(a.frage)), el('div', { class: 'optionen' }, knoepfe), erkl);
-}));
-if (!$('fragen').children.length) $('fragen').append(el('p', { class: 'leise' }, 'Heute keine Quizfragen.'));
+  return el('div', { class: 'frage' }, ...(a0.format === 'fehler_finden' || a0.zeilen ? [el('span', { class: 'marke' }, 'Fehler finden')] : []), el('b', {}, akzent(a.frage)), ...zusatz, el('div', { class: 'optionen' }, knoepfe), erkl);
+}
+function fragenBauen() {
+  stZahl.gesamt = stZahl.beantwortet = stZahl.richtig = 0;
+  const ausFolien = nachTyp('abfrage').filter(f => { const a = f.daten.abfrage; return a && (a.optionen?.length || a.zeilen?.length || a.schritte?.length); });
+  const extra = D.selbsttest?.fragen || [];
+  $('fragen').replaceChildren(...(ausFolien.length && extra.length ? [el('h3', {}, 'Aus dem Unterricht')] : []), ...ausFolien.map(f => {
+    const k = (D.korrekturen || {})[f.nr];
+    return frageBox(f.daten.abfrage, k && k.art !== 'hinweis' ? [el('p', { class: 'korrektur', style: 'margin:8px 0' }, el('b', {}, 'Richtigstellung zu Folie ' + f.nr + ': '), k.text)] : []);
+  }));
+  const themen = new Map();
+  for (const fr of extra) { const t = fr.thema || 'Weitere Fragen'; if (!themen.has(t)) themen.set(t, []); themen.get(t).push(fr); }
+  $('fragen-extra').replaceChildren(...(extra.length ? [el('h2', {}, 'Weitere Fragen zum Tag')] : []), ...[...themen].flatMap(([t, frs]) => [el('h3', {}, akzent(t)), ...frs.map(fr => frageBox(fr))]));
+  if (!ausFolien.length && !extra.length) $('fragen').append(el('p', { class: 'leise' }, 'Heute keine Quizfragen.'));
+  stZeigen();
+  for (const n of document.querySelectorAll('#selbsttest .korrektur, #selbsttest .st-erkl')) linkeIn(n);
+}
 
 // Heute gelernt
 const zus = nachTyp('zusammenfassung')[0];
@@ -684,6 +745,7 @@ function ordnerZeigen() {
   }));
 }
 ordnerZeigen();
+fragenBauen();
 {
   const gruppen = new Map();
   for (const [p, w] of Object.entries(BAUEN)) { const k = w || 'Heute'; if (!gruppen.has(k)) gruppen.set(k, []); gruppen.get(k).push(p); }
