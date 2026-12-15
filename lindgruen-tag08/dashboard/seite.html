@@ -149,7 +149,8 @@ details>div{padding-bottom:14px}
 #baum button{display:flex;align-items:center;gap:10px;width:100%;min-height:32px;padding:2px 8px;border-color:transparent;border-radius:6px;background:none;text-align:left;font:15px/1.4 ui-monospace,Menlo,Consolas,monospace}
 #baum button:hover{border-color:var(--linie)}
 #baum button[aria-current=true]{background:var(--ink);color:var(--bg)}
-#baum .ordner{font-weight:700}#baum button[hidden]{display:none}.o-kinder{margin:6px 0 0;padding-left:1.2em}.o-kinder li{margin:4px 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#baum .ordner{font-weight:700}.gebaut-dateien{display:flex;flex-wrap:wrap;gap:4px 14px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace}.o-link.fehlt{opacity:.55;font-style:italic}
+.lp-ueberblick{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}.lp-ueberblick li{display:grid;grid-template-columns:56px minmax(0,1fr) auto auto;gap:14px;align-items:center;background:var(--flaeche);border-radius:10px;padding:12px 16px}.lp-ueberblick p{margin-top:4px;color:var(--leise)}.lp-nr{font-weight:700;font-size:18px;color:var(--akzent)}.lp-status{font-size:13px;color:var(--leise)}.lp-ueberblick li.erledigt .lp-status{color:light-dark(#1b7f3b,#5fd38a);font-weight:600}@media(max-width:700px){.lp-ueberblick li{grid-template-columns:44px minmax(0,1fr)}.lp-ueberblick li>.lp-status,.lp-ueberblick li>button{grid-column:2}}#baum button[hidden]{display:none}.o-kinder{margin:6px 0 0;padding-left:1.2em}.o-kinder li{margin:4px 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 #o-detail{position:sticky;top:110px;max-height:calc(100vh - 130px);overflow:auto}
 #o-detail h3{margin:0;font:600 18px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
 #o-inhalt{max-height:42vh;overflow:auto}
@@ -219,6 +220,9 @@ details>div{padding-bottom:14px}
 <section class="ansicht" id="gelernt" data-titel="Heute gelernt" hidden>
   <h2>Das haben wir heute gelernt</h2>
   <div id="zusammenfassung"></div>
+  <div id="gelernt-einschub"></div>
+  <div id="gelernt-gebaut"></div>
+  <div id="gelernt-lernpfad"></div>
   <h2>Nächster Tag</h2>
   <p id="ausblick" class="leise"></p>
 </section>
@@ -259,6 +263,16 @@ document.title = tag.titel;
 $('kopf-titel').textContent = tag.titel;
 $('kopf-unter').textContent = tag.untertitel || '';
 
+// Einschübe: eine tageseigene <section class="ansicht" data-in="gelernt"> wird Teil von „Heute gelernt“ (kein eigener Tab)
+for (const s of [...document.querySelectorAll('section.ansicht[data-in]')]) {
+  const ziel = $(s.dataset.in + '-einschub');
+  if (ziel) {
+    ziel.append(...s.childNodes);
+    if (s.hasAttribute('data-verlinken')) ziel.setAttribute('data-verlinken', '');
+    if (s.dataset.legende) $(s.dataset.in).dataset.legende = s.dataset.legende;
+  }
+  s.remove();
+}
 // Navigation aus allen Ansichten (Master + tageseigene)
 const ansichten = [...document.querySelectorAll('.ansicht')];
 const LEGENDE = {};
@@ -268,6 +282,7 @@ function zeige(id) {
   const kl = $('kopf-legende'), arten = LEGENDE[id] || (sek?.dataset.legende ? sek.dataset.legende.split(' ') : []);
   if (kl) { kl.hidden = !arten.length; kl.replaceChildren(el('span', {}, 'Legende:'), ...arten.map(chip)); }
   for (const b of $('nav').children) b.setAttribute('aria-pressed', b.dataset.ziel === id);
+  if (id === 'gelernt') window.lpUeberblick?.();
   history.replaceState(null, '', '#' + id);
   scrollTo(0, 0);
 }
@@ -669,6 +684,21 @@ function ordnerZeigen() {
   }));
 }
 ordnerZeigen();
+{
+  const gruppen = new Map();
+  for (const [p, w] of Object.entries(BAUEN)) { const k = w || 'Heute'; if (!gruppen.has(k)) gruppen.set(k, []); gruppen.get(k).push(p); }
+  if (gruppen.size) {
+    const fertig = Object.keys(BAUEN).length - FEHLT.size;
+    $('gelernt-gebaut').replaceChildren(el('h2', {}, 'Das hast du heute gebaut'),
+      el('p', {}, `${Object.keys(BAUEN).length} Dateien${FEHLT.size ? ` – davon ${fertig} schon da` : ''}. Klick auf eine Datei: Das Ordnersystem zeigt sie.`),
+      el('div', { class: 'rahmen', style: 'margin-top:12px;overflow-x:auto' }, el('table', {}, el('tr', {}, el('th', {}, 'Wann'), el('th', {}, 'Dateien')),
+        ...[...gruppen].map(([w, ps]) => el('tr', {}, el('td', {}, w), el('td', { class: 'gebaut-dateien' }, ps.map(p => {
+          const a = el('a', { href: '#', class: 'o-link' + (FEHLT.has(p) ? ' fehlt' : '') }, p);
+          a.onclick = e => { e.preventDefault(); zeige('ordner'); dateiZeigen(p); };
+          return a;
+        })))))));
+  }
+}
 
 // Lernpfad – Stationen aus lernpfad.json, Fortschritt im Browser gespeichert
 // Station: titel, worum, schaubild[]?, alltag?, dateien[], ohne?, mit?, folien[], check{frage, optionen, richtig, erklaerung}
@@ -824,6 +854,22 @@ if (!lp?.stationen?.length) {
   }
 
   stand.geschafft.length === st.length && stand.aktuell === st.length - 1 ? fertig() : station(frei(stand.aktuell) ? stand.aktuell : 0);
+  window.lpUeberblick = () => {
+    const n = stand.geschafft.filter(k => k >= ab).length;
+    $('gelernt-lernpfad').replaceChildren(el('h2', {}, 'Dein ', el('em', {}, 'Lernpfad'), ' im Überblick'),
+      el('p', {}, `${n} von ${anzahl} Stationen geschafft. Je Station der Kern in einem Satz.`),
+      el('ol', { class: 'lp-ueberblick' }, st.map((s, k) => {
+        const kern = s.check?.erklaerung || (Array.isArray(s.worum) ? s.worum[0] : s.worum) || '';
+        const knopf = el('button', { type: 'button' }, frei(k) ? 'Öffnen' : (st[k - 1]?.start ? 'Erst den Start' : 'Erst Station ' + nr(k - 1)));
+        knopf.disabled = !frei(k);
+        knopf.onclick = () => { zeige('lernpfad'); station(k); };
+        return el('li', { class: stand.geschafft.includes(k) ? 'erledigt' : '' },
+          el('span', { class: 'lp-nr' }, s.start ? 'Start' : nr(k)),
+          el('div', {}, el('b', {}, akzent(s.titel)), el('p', {}, akzent(kern))),
+          el('span', { class: 'lp-status' }, stand.geschafft.includes(k) ? '✓ geschafft' : 'offen'), knopf);
+      })));
+  };
+  window.lpUeberblick();
 }
 
 // Legende im Kopf (Lernpfad und Ordnersystem) – je Ansicht die passenden Arten

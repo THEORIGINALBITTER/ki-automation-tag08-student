@@ -9,9 +9,14 @@
   "sprechernotizen": false,
   "gelernt": [
     "So wenige Agenten wie möglich, so viele wie nötig.",
+    "Eine Rolle: zuerst die *Aufgabe*, dann die Rechte.",
+    "Jeder Agent bekommt seinen eigenen Steckbrief – eine Datei in .claude/agents/.",
     "Jeder Agent macht eine Sache, *du* gibst frei.",
     "Übergabe als JSON: Was fehlt, ist null.",
-    "Der Prüfer meldet nur: ok und maengel. Höchstens drei Runden."
+    "Der Prüfer meldet nur: ok und maengel. Höchstens drei Runden.",
+    "Der *Skill* ist der Ablauf, die Agenten sind die Rollen.",
+    "Rechte in drei Stufen: lesen erlauben, schreiben fragen, senden blockiert.",
+    "Per MCP bekommt jedes Team nur seine eigenen Werkzeuge."
   ],
   "ausblick": "Morgen: Team-Orchestrierung und Schwärme. Bring deinen Team-Steckbrief mit."
 }
