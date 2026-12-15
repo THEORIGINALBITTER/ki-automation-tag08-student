@@ -148,8 +148,9 @@ def bauen():
     if (PROJEKT / "anleitungen.json").exists():
         anleitungen = json.loads(lesen(PROJEKT / "anleitungen.json"))
         for pfad, an in anleitungen.items():
-            if pfad not in baum:
-                raise ValueError(f"anleitungen.json: {pfad!r} gibt es nicht")
+            ordner = pfad.rstrip("/")
+            if pfad not in baum and not any(b.startswith(ordner + "/") for b in baum):
+                raise ValueError(f"anleitungen.json: {pfad!r} gibt es nicht (Datei oder Ordner)")
             if not an.get("titel") or not isinstance(an.get("schritte"), list):
                 raise ValueError(f"anleitungen.json: {pfad!r} braucht titel und schritte")
     korrekturen = {}

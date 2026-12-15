@@ -149,7 +149,7 @@ details>div{padding-bottom:14px}
 #baum button{display:flex;align-items:center;gap:10px;width:100%;min-height:32px;padding:2px 8px;border-color:transparent;border-radius:6px;background:none;text-align:left;font:15px/1.4 ui-monospace,Menlo,Consolas,monospace}
 #baum button:hover{border-color:var(--linie)}
 #baum button[aria-current=true]{background:var(--ink);color:var(--bg)}
-#baum .ordner{font-weight:700}
+#baum .ordner{font-weight:700}#baum button[hidden]{display:none}.o-kinder{margin:6px 0 0;padding-left:1.2em}.o-kinder li{margin:4px 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 #o-detail{position:sticky;top:110px;max-height:calc(100vh - 130px);overflow:auto}
 #o-detail h3{margin:0;font:600 18px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
 #o-inhalt{max-height:42vh;overflow:auto}
@@ -411,6 +411,8 @@ const ARTVON = D.arten || {}, HERKUNFT = D.herkunft || {};
 const BAUEN = D.bauen || {}, FEHLT = new Set(D.fehlt || []);
 const zeilen = [];
 const gesehen = new Set();
+const ZU = new Set();  // zugeklappte Ordner
+const versteckt = p => [...ZU].some(o => p.startsWith(o + '/'));
 for (const pfad of baum) {
   const teile = pfad.split('/');
   teile.forEach((_, i) => {
@@ -495,9 +497,22 @@ function anleitungFuer(p) {
   if (art === 'datei' || art === 'regel') return ANLEITUNG.text;
   return null;
 }
+// Ordner: was hineingehört (Tag kann in anleitungen.json einen Ordnerpfad eigens erklären)
+const ORDNER_INFO = {
+  '.claude': { titel: 'Ordner .claude/ – Einstellungen für Claude Code', schritte: ['Hier liegt alles, was Claude Code in diesem Projekt zusätzlich kann: Agenten, Skills, Rechte.', 'Der Punkt vorne macht ihn im Finder unsichtbar – Tastenkürzel <code>Cmd+Shift+.</code> zeigt ihn.'] },
+  agents: { titel: 'Ordner agents/ – je Agent eine Datei', schritte: ['Jeder Agent bekommt eine eigene Datei <code>name-des-agenten.md</code>: das ist sein Steckbrief.', 'Oben <code>name</code>, <code>description</code>, <code>tools</code>, darunter die Anweisungen.', 'Drei Agenten im Team = drei Dateien.'] },
+  skills: { titel: 'Ordner skills/ – je Skill ein eigener Ordner', schritte: ['Jeder Skill ist ein Ordner mit seinem Namen, z. B. <code>skills/mein-skill/</code>.', 'Darin liegt immer eine <code>SKILL.md</code>, dazu bei Bedarf Vorlagen oder Beispiele.'] }
+};
+function ordnerInfo(p) {
+  if (D.anleitungen?.[p] || D.anleitungen?.[p + '/']) return D.anleitungen[p] || D.anleitungen[p + '/'];
+  const name = p.split('/').pop(), eltern = p.split('/').slice(-2, -1)[0];
+  if (eltern === 'skills') return { titel: `Skill-Ordner ${name}/`, schritte: [`Ein Skill = ein Ordner. Darin gehört <code>SKILL.md</code> mit <code>name: ${name}</code> und <code>description</code> oben, darunter die Schritte.`, 'Ein Skill ist ein Ablauf (Rezept), kein Agent. Er kann Agenten aufrufen.', `Aufruf im Chat: <code>/${name}</code>`] };
+  return ORDNER_INFO[name] || null;
+}
 const htmlZeile = t => { const e = el('span'); e.innerHTML = t; return e; };  // nur feste Texte aus dem Master/Tag, keine Dateiinhalte
 function anleitungZeigen(p) {
-  const a = p && anleitungFuer(p);
+  const z = p && zeilen.find(x => x.p === p);
+  const a = p && (z?.ordner ? ordnerInfo(p) : anleitungFuer(p));
   if (!a) { $('o-anleitung').replaceChildren(); return; }
   const teile = [el('h4', {}, a.titel), el('ol', {}, (a.schritte || []).map(x => el('li', {}, htmlZeile(x))))];
   if (a.beispiel) teile.push(el('p', { class: 'leise', style: 'margin-top:10px' }, 'Beispiel:'), el('pre', { 'data-kein-link': '' }, a.beispiel));
@@ -514,6 +529,7 @@ function dateiZeigen(p, opt = {}) {
   const z = zeilen.find(x => x.p === p);
   if (!z) return;
   if (!passtO(p) && !z.ordner) { ofilter = 'alle'; ordnerZeigen(); }
+  if (versteckt(p)) { for (const o of [...ZU]) if (p.startsWith(o + '/')) ZU.delete(o); ordnerZeigen(); }
   let knopf = null;
   for (const x of $('baum').children) { const an = x.dataset.pfad === p; x.setAttribute('aria-current', an); if (an) knopf = x; }
   const m = z.ordner ? (z.p === 'vom-vortag' ? ['vortag'] : []) : merkmale(z.p);
@@ -526,7 +542,19 @@ function dateiZeigen(p, opt = {}) {
     ...(BAUEN[p] ? [el('p', { class: 'leise', style: 'margin:2px 0 0' }, 'Wann: ' + BAUEN[p])] : [])));
   if (opt.begriff) teile.push(begriffKasten(opt.begriff, p));
   let erster = null;
-  if (z.ordner) teile.push(el('p', { class: 'leise' }, 'Ordner – darin: ' + zeilen.filter(x => x.p.startsWith(z.p + '/') && x.tiefe === z.tiefe + 1).map(x => x.name + (x.ordner ? '/' : '')).join(', ')));
+  if (z.ordner) {
+    const kinder = zeilen.filter(x => x.p.startsWith(z.p + '/') && x.tiefe === z.tiefe + 1);
+    teile.push(el('p', { class: 'leise' }, 'Ordner – darin ' + (kinder.length === 1 ? 'liegt:' : `liegen ${kinder.length}:`)),
+      el('ul', { class: 'o-kinder' }, kinder.map(x => {
+        const a = el('a', { href: '#', class: 'o-link' }, x.name + (x.ordner ? '/' : ''));
+        a.onclick = e => { e.preventDefault(); dateiZeigen(x.p); };
+        const extra = [];
+        if (x.p in BAUEN) extra.push(el('span', { class: 'legende-chip art-bauen' }, 'baust du'));
+        if (FEHLT.has(x.p)) extra.push(el('span', { class: 'legende-chip fehlt-chip' }, 'fehlt noch'));
+        if (ARTVON[x.p]) extra.push(chip(ARTVON[x.p]));
+        return el('li', {}, a, ...extra);
+      })));
+  }
   else if (text == null) teile.push(el('p', { class: 'leise' }, 'Keine Vorschau (Binärdatei oder zu groß).'));
   else {
     const pre = el('pre');
@@ -539,7 +567,7 @@ function dateiZeigen(p, opt = {}) {
     teile.push(pre);
   }
   $('o-inhalt').replaceChildren(...teile);
-  anleitungZeigen(z.ordner ? null : z.p);
+  anleitungZeigen(z.p);
   const det = $('o-detail'), inh = $('o-inhalt');
   inh.scrollTop = 0; det.scrollTop = 0;
   if (erster) {
@@ -625,13 +653,18 @@ function ordnerZeigen() {
     return b;
   }));
   $('baum').replaceChildren(...zeilen.map(z => {
-    const b = el('button', { style: `padding-left:${8 + z.tiefe * 18}px`, class: (HERKUNFT[z.p] === 'neu' ? 'ist-neu' : HERKUNFT[z.p] === 'bauen' ? 'ist-bauen' : '') + (FEHLT.has(z.p) ? ' fehlt' : '') }, el('span', { class: z.ordner ? 'ordner' : '' }, (z.ordner ? '▸ ' : '') + z.name + (z.ordner ? '/' : '')));
+    const b = el('button', { style: `padding-left:${8 + z.tiefe * 18}px`, class: (HERKUNFT[z.p] === 'neu' ? 'ist-neu' : HERKUNFT[z.p] === 'bauen' ? 'ist-bauen' : '') + (FEHLT.has(z.p) ? ' fehlt' : '') }, el('span', { class: z.ordner ? 'ordner' : '' }, (z.ordner ? (ZU.has(z.p) ? '▸ ' : '▾ ') : '') + z.name + (z.ordner ? '/' : '')));
+    if (z.ordner) b.setAttribute('aria-expanded', !ZU.has(z.p));
+    if (versteckt(z.p)) b.hidden = true;
     const m = z.ordner ? (z.p === 'vom-vortag' ? ['vortag'] : []) : merkmale(z.p);
     if (m.length) b.append(el('span', { class: 'o-marken' }, [...(FEHLT.has(z.p) ? [el('span', { class: 'legende-chip fehlt-chip' }, 'fehlt noch')] : []), ...m.map(x => x === 'neu' ? el('span', { class: 'legende-chip art-neu' }, 'neu') : x === 'bauen' ? el('span', { class: 'legende-chip art-bauen' }, 'baust du') : chip(x))]));
     const sichtbar = z.ordner ? zeilen.some(x => !x.ordner && x.p.startsWith(z.p + '/') && passtO(x.p)) : passtO(z.p);
     if (!sichtbar) b.classList.add('blass');
     b.dataset.pfad = z.p;
-    b.onclick = () => dateiZeigen(z.p);
+    b.onclick = () => {
+      if (z.ordner) { ZU.has(z.p) ? ZU.delete(z.p) : ZU.add(z.p); ordnerZeigen(); }
+      dateiZeigen(z.p);
+    };
     return b;
   }));
 }
