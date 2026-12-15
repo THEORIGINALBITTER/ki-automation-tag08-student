@@ -32,7 +32,7 @@ def pruefen(tag, folien):
             raise ValueError(f"folien.json: Folie {i} braucht nr, typ und daten")
 
 
-GRUNDGERUEST = {"index.html", "tag.json", "folien.json", "lernpfad.json", "roter-faden.json", "LERNPFAD.md",
+GRUNDGERUEST = {"index.html", "tag.json", "folien.json", "lernpfad.json", "roter-faden.json", "anleitungen.json", "LERNPFAD.md",
                 "LIESMICH.txt", "CLAUDE.md", "start-mac.command", "start-windows.bat"}
 
 
@@ -132,10 +132,18 @@ def bauen():
                 raise ValueError(f"roter-faden.json: Brücke {i} nennt {br.get('datei')!r}, die Datei gibt es nicht")
         if not roterfaden.get("kette"):
             raise ValueError("roter-faden.json braucht 'kette' (Tage mit Baustein)")
+    anleitungen = {}
+    if (PROJEKT / "anleitungen.json").exists():
+        anleitungen = json.loads(lesen(PROJEKT / "anleitungen.json"))
+        for pfad, an in anleitungen.items():
+            if pfad not in baum:
+                raise ValueError(f"anleitungen.json: {pfad!r} gibt es nicht")
+            if not an.get("titel") or not isinstance(an.get("schritte"), list):
+                raise ValueError(f"anleitungen.json: {pfad!r} braucht titel und schritte")
     if lernpfad is None:
         print("Hinweis: lernpfad.json fehlt oder ist leer – die Ansicht „Lernpfad“ wird ausgeblendet.")
 
-    daten = json.dumps({"tag": tag, "folien": folien, "lernpfad": lernpfad, "roterfaden": roterfaden,
+    daten = json.dumps({"tag": tag, "folien": folien, "lernpfad": lernpfad, "roterfaden": roterfaden, "anleitungen": anleitungen,
                         "arten": {p: a for p in baum if (a := art_von(p))},
                         "herkunft": {p: h for p in baum if (h := herkunft_von(p))}, "baum": sorted(baum), "dateien": dateien},
                        ensure_ascii=False).replace("<", "\\u003c")

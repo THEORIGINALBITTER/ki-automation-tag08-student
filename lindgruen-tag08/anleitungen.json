@@ -1,0 +1,38 @@
+{
+  "uebergabe/raddatz.json": {
+    "titel": "Diese Datei erzeugt der Eingangs-Agent",
+    "schritte": [
+      "Nicht von Hand schreiben: Der <code>eingangs-agent</code> liest <code>postfach/raddatz.txt</code> und füllt <code>feldliste-uebergabe.md</code> aus.",
+      "Der Agent darf nur lesen (<code>tools: Read</code>). Er gibt das JSON an deinen Chat zurück, dein Chat speichert es hier.",
+      "Prüf selbst: Steht alles so in der Mail? Ist, was fehlt, <code>null</code>?"
+    ],
+    "sag": "Lass den eingangs-agent den Fall raddatz bearbeiten und speichere sein JSON als uebergabe/raddatz.json."
+  },
+  "entwuerfe/raddatz-runde1.txt": {
+    "titel": "Diese Datei erzeugt der Antwort-Agent",
+    "schritte": [
+      "Der <code>antwort-agent</code> liest nur <code>uebergabe/raddatz.json</code> – nicht die Mail – und schreibt den Entwurf.",
+      "Jede Runde bekommt eine eigene Datei: <code>raddatz-runde1.txt</code>, <code>raddatz-runde2.txt</code> … Nichts wird überschrieben.",
+      "Für die Übung (Folie 28): Bau absichtlich einen Fehler ein, z. B. einen erfundenen Termin – der Prüfer soll ihn finden."
+    ],
+    "sag": "Lass den antwort-agent für den Fall raddatz einen Entwurf schreiben und bau absichtlich einen erfundenen Termin ein. Speichere ihn als entwuerfe/raddatz-runde1.txt."
+  },
+  "pruefung/raddatz-runde1.json": {
+    "titel": "Diese Datei erzeugt der Prüf-Agent",
+    "schritte": [
+      "Der <code>pruef-agent</code> vergleicht den Entwurf mit <code>pruefliste.md</code> und der Mail.",
+      "Er antwortet nur mit JSON: <code>ok</code> (true/false) und <code>maengel</code> (Liste). Er ändert den Entwurf nicht.",
+      "Bei <code>ok: false</code> gehen die Mängel zurück an den Antwort-Agenten – höchstens drei Runden."
+    ],
+    "sag": "Lass den pruef-agent den Entwurf entwuerfe/raddatz-runde1.txt prüfen und speichere seine Antwort als pruefung/raddatz-runde1.json."
+  },
+  "protokoll/raddatz-beispiel.md": {
+    "titel": "So schreibst du das Testlauf-Protokoll",
+    "schritte": [
+      "Vorlage <code>protokoll/testlauf-vorlage.md</code> kopieren und nach dem Fall benennen.",
+      "Je Runde eintragen: Was hat der Macher geliefert, was hat der Prüfer gemeldet?",
+      "Am Ende: Wer hat freigegeben, und was wurde gesendet? Das ist euer Ergebnis der Plus-Übung."
+    ],
+    "sag": "Trag die Runden des Falls raddatz nach protokoll/testlauf-vorlage.md in protokoll/raddatz.md ein."
+  }
+}

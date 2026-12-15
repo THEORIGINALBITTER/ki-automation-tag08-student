@@ -105,7 +105,11 @@ details>div{padding-bottom:14px}
 #baum button{flex-wrap:wrap}.o-marken{display:inline-flex;gap:4px;margin-left:auto}
 #baum button.ist-neu{box-shadow:inset 3px 0 0 light-dark(#1b7f3b,#5fd38a)}
 #baum button.blass{opacity:.35}
-#baum button[aria-current=true] .legende-chip{outline:1px solid var(--bg)}
+#baum button[aria-current=true] #o-anleitung:not(:empty){margin-top:16px;border-top:1px solid var(--linie);padding-top:14px}
+#o-anleitung h4{margin:0 0 6px;font-size:16px}#o-anleitung ol{margin:6px 0 0;padding-left:1.3em}#o-anleitung li{margin:4px 0}
+#o-anleitung .sag{border-left:3px solid var(--akzent);background:var(--bg);border-radius:0 8px 8px 0;padding:8px 12px;margin-top:10px}
+#o-anleitung .sag button{min-height:32px;padding:4px 10px;font-size:13px;margin-top:6px}
+.legende-chip{outline:1px solid var(--bg)}
 #o-filter .punkt{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--art);margin-right:7px}
 .legende-chip{background:var(--art);color:var(--flaeche);border-color:var(--art)}
 .legende-chip{font:600 12px/1.6 Geist,-apple-system,"Segoe UI",Roboto,sans-serif;border:1px solid var(--art);border-radius:5px;padding:0 7px;white-space:nowrap;flex:none}
@@ -129,9 +133,9 @@ details>div{padding-bottom:14px}
 #baum button:hover{border-color:var(--linie)}
 #baum button[aria-current=true]{background:var(--ink);color:var(--bg)}
 #baum .ordner{font-weight:700}
-#o-detail{position:sticky;top:110px}
+#o-detail{position:sticky;top:110px;max-height:calc(100vh - 130px);overflow:auto}
 #o-detail h3{margin:0;font:600 18px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
-#o-inhalt{max-height:55vh;overflow:auto}
+#o-inhalt{max-height:42vh;overflow:auto}
 /* Schaubild-Kästen für tageseigene Ansichten (wie tag06) */
 .schaubild{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:40px 36px;margin-top:24px}
 .kasten{position:relative;background:var(--flaeche);border:1px solid var(--linie);border-radius:12px;padding:14px 16px;font-size:15px}
@@ -208,7 +212,7 @@ details>div{padding-bottom:14px}
   <div class="filter" id="o-filter"></div>
   <div class="ordnerpaar">
     <div id="baum"></div>
-    <div id="o-detail"><h3 id="o-pfad">Datei wählen</h3><div id="o-inhalt"></div></div>
+    <div id="o-detail"><h3 id="o-pfad">Datei wählen</h3><div id="o-inhalt"></div><div id="o-anleitung"></div></div>
   </div>
 </section>
 
@@ -388,6 +392,94 @@ for (const pfad of baum) {
     zeilen.push({ p, tiefe: i, ordner: i < teile.length - 1, name: teile[i] });
   });
 }
+// „So legst du das an“ – Anleitung je Dateiart (Claude Code), Tag kann einzelne Dateien in anleitungen.json eigens erklären
+const ANLEITUNG = {
+  agent: { titel: 'So legst du einen Agenten an', schritte: [
+    'Im Projektordner den Ordner <code>.claude/agents/</code> anlegen (falls es ihn noch nicht gibt).',
+    'Darin eine Datei <code>name-des-agenten.md</code> anlegen.',
+    'Oben zwischen zwei Zeilen <code>---</code> den Steckbrief: <code>name</code>, <code>description</code> (wofür zuständig – und was nicht) und <code>tools</code> (nur, was die Rolle braucht, z. B. <code>Read</code>).',
+    'Darunter in kurzen Sätzen, was der Agent tut. Was er nie tut, ausdrücklich hinschreiben (z. B. „Sendet nie“).',
+    'Testen: Im Chat „Lass den name-des-agenten … machen.“ Der Agent arbeitet in einem eigenen Kontextfenster.'],
+    beispiel: '---\nname: pruef-agent\ndescription: Prüft Entwürfe gegen die Prüfliste. Ändert nichts, sendet nie.\ntools: Read\n---\n\nDu bist der Prüf-Agent. Lies pruefliste.md und den Entwurf.\nAntworte nur mit JSON: {"ok": true|false, "maengel": [...]}',
+    sag: 'Leg mir in .claude/agents einen Agenten pruef-agent an: Er prüft Entwürfe gegen pruefliste.md, antwortet nur mit JSON (ok, maengel), ändert nichts und hat nur das Werkzeug Read.' },
+  skill: { titel: 'So legst du einen Skill an', schritte: [
+    'Im Projektordner <code>.claude/skills/name-des-skills/</code> anlegen.',
+    'Darin die Datei <code>SKILL.md</code>. Oben zwischen <code>---</code>: <code>name</code> und <code>description</code> (wann der Skill verwendet wird).',
+    'Darunter den Ablauf als nummerierte Schritte – welcher Agent wann dran ist, wo Ergebnisse gespeichert werden, wann der Mensch entscheidet.',
+    'Aufrufen im Chat mit <code>/name-des-skills</code> – oder Claude nimmt ihn selbst, wenn die Beschreibung passt.'],
+    beispiel: '---\nname: macher-pruefer\ndescription: Lässt eine Kundenmail durch Eingang → Antwort → Prüfung laufen.\n---\n\n1. eingangs-agent starten, JSON speichern.\n2. antwort-agent schreibt den Entwurf.\n3. pruef-agent prüft. Bei ok: false zurück zu 2, höchstens 3 Runden.\n4. Du entscheidest.',
+    sag: 'Leg mir einen Skill macher-pruefer an, der eingangs-agent, antwort-agent und pruef-agent nacheinander aufruft, höchstens drei Runden, und mir am Ende den Entwurf zur Freigabe zeigt.' },
+  claudemd: { titel: 'So legst du die CLAUDE.md an', schritte: [
+    'Im Projektordner (ganz oben) eine Datei <code>CLAUDE.md</code> anlegen.',
+    'Hineinschreiben: worum es im Ordner geht, welche Ordner es gibt und welche Regeln immer gelten.',
+    'Claude liest sie bei jedem Chat in diesem Ordner von selbst. Was hier steht, musst du nicht jedes Mal sagen.',
+    'Gibt es schon eine <code>AGENTS.md</code> (z. B. aus OpenBot): mit der Zeile <code>@AGENTS.md</code> einbinden.'],
+    beispiel: '# Lindgrün Kundenservice\n\n## Regeln\n- Was nicht in der Mail steht, ist null. Nichts erfinden.\n- Gesendet wird nichts ohne mein Ja im Chat.',
+    sag: 'Schreib mir eine CLAUDE.md für diesen Ordner: kurze Ordnerübersicht und die Regeln „nichts erfinden, was fehlt ist null“ und „nichts senden ohne mein Ja“.' },
+  settings: { titel: 'So legst du die Rechte an (settings.json)', schritte: [
+    'Im Projektordner <code>.claude/settings.json</code> anlegen.',
+    'Unter <code>permissions</code> → <code>allow</code> stehen Werkzeuge, die ohne Rückfrage laufen dürfen.',
+    'Unter <code>deny</code> stehen Werkzeuge, die gesperrt sind – auch wenn jemand im Chat darum bittet.',
+    'Alles andere fragt Claude vorher. Faustregel: lesen erlauben, senden und löschen sperren.'],
+    beispiel: '{\n  "permissions": {\n    "allow": ["mcp__lindgruen__reklamationen_lesen"],\n    "deny":  ["mcp__lindgruen__mail_senden", "Bash", "WebFetch"]\n  }\n}',
+    sag: 'Leg mir eine .claude/settings.json an: erlaube nur reklamationen_lesen und reklamation_eintragen vom Server lindgruen, sperre mail_senden, Bash und WebFetch.' },
+  mcpjson: { titel: 'So verbindest du einen MCP-Server (.mcp.json)', schritte: [
+    'Im Ordner, in dem das Team arbeitet, eine Datei <code>.mcp.json</code> anlegen.',
+    'Unter <code>mcpServers</code> den Server eintragen: Name, Befehl zum Starten (<code>command</code>, <code>args</code>) und Einstellungen (<code>env</code>), z. B. welches Team.',
+    'Den Ordner in Claude Code öffnen. Beim ersten Mal fragt Claude, ob der Server genutzt werden darf.',
+    'Testen: „Welche Werkzeuge hast du?“ – es erscheinen nur die Werkzeuge dieses Teams.',
+    'Windows: <code>python</code> statt <code>python3</code>, falls <code>python3</code> nicht gefunden wird.'],
+    beispiel: '{\n  "mcpServers": {\n    "lindgruen": {\n      "command": "python3",\n      "args": ["../mcp/lindgruen_mcp.py"],\n      "env": { "LINDGRUEN_TEAM": "qm" }\n    }\n  }\n}',
+    sag: 'Leg in diesem Ordner eine .mcp.json an, die den Server ../mcp/lindgruen_mcp.py mit python3 startet und LINDGRUEN_TEAM auf qm setzt.' },
+  mcpserver: { titel: 'So legst du einen MCP-Server an', schritte: [
+    'Programmieren musst du ihn nicht selbst: Claude schreibt den Code. Deine Aufgabe ist festzulegen, welche Werkzeuge es gibt.',
+    'Für jedes Werkzeug festlegen: Name, was es tut, welche Eingaben es braucht – und für welches Team es ist.',
+    'Senden, Veröffentlichen und Löschen nicht anbieten. Was es im Server nicht gibt, kann kein Agent benutzen.',
+    'Claude bitten, den Server zu schreiben (Satz unten), und ihn in die <code>.mcp.json</code> des Team-Ordners eintragen lassen.',
+    'Testen: Team-Ordner in Claude Code öffnen, „Welche Werkzeuge hast du?“ fragen und ein verbotenes Werkzeug ausprobieren.'],
+    beispiel: 'Werkzeug              Team   Art\nreklamationen_lesen   qm     lesen\nreklamation_eintragen qm     schreiben (intern)\nmail_senden           –      gibt es für kein Team',
+    sag: 'Bau mir einen MCP-Server in Python ohne Zusatzpakete. Werkzeuge für das Team qm: reklamationen_lesen (liest daten/reklamationen.json) und reklamation_eintragen (schreibt in qm/reklamationsliste.csv). Kein Senden. Das Team kommt aus der Umgebungsvariable LINDGRUEN_TEAM. Trag ihn in qm/.mcp.json ein und teste ihn.' },
+  json: { titel: 'So legst du eine JSON-Datei an', schritte: [
+    'Erst die Felder festlegen (Feldliste): Name, Art, was erlaubt ist.',
+    'Was nicht in der Quelle steht, ist <code>null</code> – nichts erfinden.',
+    'Claude die Feldliste geben und das Ergebnis als Datei speichern lassen, Dateiname wie die Quelle.'],
+    beispiel: '{\n  "kunde_name": "Ilse Raddatz",\n  "kundennummer": null,\n  "fehlende_angaben": ["kundennummer"]\n}',
+    sag: 'Lies die Mail und füll die Felder aus der Feldliste aus. Was nicht in der Mail steht, ist null. Speichere das Ergebnis als JSON mit dem Namen der Mail.' },
+  text: { titel: 'So legst du die Datei an', schritte: [
+    'Einfach als Text- oder Markdown-Datei im passenden Ordner anlegen (in Claude Code oder jedem Texteditor).',
+    'Kurze Sätze, klare Überschriften – Agenten lesen die Datei genauso wie du.'] },
+  vortag: { titel: 'Diese Datei kommt vom Vortag', schritte: [
+    'Nicht neu anlegen: Sie ist eine Kopie deines Ergebnisses von gestern.',
+    'Heute baust du darauf auf – wofür, steht im Lernpfad unter „Wo stehen wir?“.'] },
+};
+function anleitungFuer(p) {
+  if (D.anleitungen?.[p]) return D.anleitungen[p];
+  if (HERKUNFT[p] === 'vortag') return ANLEITUNG.vortag;
+  const name = p.split('/').pop().toLowerCase();
+  if (name === '.mcp.json') return ANLEITUNG.mcpjson;
+  if (name === 'settings.json') return ANLEITUNG.settings;
+  if (name === 'claude.md' || name === 'agents.md') return ANLEITUNG.claudemd;
+  const art = ARTVON[p];
+  if (art === 'agent') return ANLEITUNG.agent;
+  if (art === 'skill') return ANLEITUNG.skill;
+  if (art === 'programm' && /(^|\/)mcp\//.test(p)) return ANLEITUNG.mcpserver;
+  if (art === 'datei' && name.endsWith('.json')) return ANLEITUNG.json;
+  if (art === 'datei' || art === 'regel') return ANLEITUNG.text;
+  return null;
+}
+const htmlZeile = t => { const e = el('span'); e.innerHTML = t; return e; };  // nur feste Texte aus dem Master/Tag, keine Dateiinhalte
+function anleitungZeigen(p) {
+  const a = p && anleitungFuer(p);
+  if (!a) { $('o-anleitung').replaceChildren(); return; }
+  const teile = [el('h4', {}, a.titel), el('ol', {}, (a.schritte || []).map(x => el('li', {}, htmlZeile(x))))];
+  if (a.beispiel) teile.push(el('p', { class: 'leise', style: 'margin-top:10px' }, 'Beispiel:'), el('pre', {}, a.beispiel));
+  if (a.sag) {
+    const knopf = el('button', { type: 'button' }, 'Satz kopieren');
+    knopf.onclick = () => navigator.clipboard?.writeText(a.sag).then(() => { knopf.textContent = 'Kopiert'; }, () => {});
+    teile.push(el('div', { class: 'sag' }, el('b', {}, 'Das kannst du Claude sagen:'), el('p', {}, a.sag), knopf));
+  }
+  $('o-anleitung').replaceChildren(...teile);
+}
 let ofilter = 'alle';
 const merkmale = p => [HERKUNFT[p], ARTVON[p]].filter(Boolean);
 const passtO = p => ofilter === 'alle' || merkmale(p).includes(ofilter) || (ofilter === 'vortag' && p.startsWith('vom-vortag'));
@@ -411,6 +503,7 @@ function ordnerZeigen() {
       const text = dateien[z.p];
       $('o-inhalt').replaceChildren(...(m.length ? [el('p', { class: 'o-marken', style: 'margin:6px 0 0' }, m.map(chip))] : []),
         z.ordner ? el('p', { class: 'leise' }, 'Ordner') : text != null ? el('pre', {}, text) : el('p', { class: 'leise' }, 'Keine Vorschau (Binärdatei oder zu groß).'));
+      anleitungZeigen(z.ordner ? null : z.p);
       if (innerWidth <= 900) $('o-detail').scrollIntoView();
     };
     return b;
