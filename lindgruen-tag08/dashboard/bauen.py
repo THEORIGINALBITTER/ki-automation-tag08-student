@@ -32,6 +32,43 @@ def pruefen(tag, folien):
             raise ValueError(f"folien.json: Folie {i} braucht nr, typ und daten")
 
 
+GRUNDGERUEST = {"index.html", "tag.json", "folien.json", "lernpfad.json", "roter-faden.json", "LERNPFAD.md",
+                "LIESMICH.txt", "CLAUDE.md", "start-mac.command", "start-windows.bat"}
+
+
+def art_von(pfad):
+    """Art einer Datei für die Marken im Ordnersystem (gleiche Farben wie im Lernpfad)."""
+    teile = pfad.split("/")
+    name = teile[-1].lower()
+    if name in {"claude.md", "agents.md"}:
+        return "regel"
+    if teile[0] in {"dashboard", "arbeitsblaetter"} or pfad in GRUNDGERUEST or name in {"liesmich.md", "liesmich.txt", ".gitkeep"}:
+        return None
+    if "agents" in teile and name.endswith(".md"):
+        return "agent"
+    if "skills" in teile and name == "skill.md":
+        return "skill"
+    if name == ".mcp.json":
+        return "werkzeug"
+    if name.endswith(".py"):
+        return "programm"
+    if name in {"claude.md", "agents.md", "settings.json"} or any(w in pfad.lower() for w in ("feldliste", "pruefliste", "checkliste", "steckbrief", "vorlage", "regel")):
+        return "regel"
+    if name.endswith((".json", ".txt", ".md", ".csv")):
+        return "datei"
+    return None
+
+
+def herkunft_von(pfad):
+    """neu = heute dazugekommen, vortag = aus vom-vortag/, None = Grundgerüst des Masters."""
+    teile = pfad.split("/")
+    if teile[0] == "vom-vortag":
+        return "vortag"
+    if teile[0] in {"dashboard"} or pfad in GRUNDGERUEST or pfad == "arbeitsblaetter/LIESMICH.txt" or teile[-1] == ".gitkeep":
+        return None
+    return "neu"
+
+
 def lernpfad_pruefen(lp, baum):
     """lernpfad.json: Stationen mit titel, worum und Check (frage, optionen, richtig)."""
     if not isinstance(lp, dict) or not isinstance(lp.get("stationen"), list):
@@ -98,7 +135,9 @@ def bauen():
     if lernpfad is None:
         print("Hinweis: lernpfad.json fehlt oder ist leer – die Ansicht „Lernpfad“ wird ausgeblendet.")
 
-    daten = json.dumps({"tag": tag, "folien": folien, "lernpfad": lernpfad, "roterfaden": roterfaden, "baum": sorted(baum), "dateien": dateien},
+    daten = json.dumps({"tag": tag, "folien": folien, "lernpfad": lernpfad, "roterfaden": roterfaden,
+                        "arten": {p: a for p in baum if (a := art_von(p))},
+                        "herkunft": {p: h for p in baum if (h := herkunft_von(p))}, "baum": sorted(baum), "dateien": dateien},
                        ensure_ascii=False).replace("<", "\\u003c")
     seite = lesen(PROJEKT / "dashboard" / "seite.html")
     seite = (seite.replace("<!-- TAG-ANSICHTEN -->", ansichten)
