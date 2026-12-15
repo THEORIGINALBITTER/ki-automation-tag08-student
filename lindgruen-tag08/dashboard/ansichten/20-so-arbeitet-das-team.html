@@ -14,12 +14,28 @@ es tut uns leid, dass der Hahn tropft. Unser Monteur kommt am <em>Dienstag um 10
     <section class="karte"><h3 style="margin-top:0">Entwurf Runde 2 <span class="marke">ok: true</span></h3><pre>Guten Tag Frau Raddatz,
 wir schauen uns den Hahn an und machen die Wartung gleich mit. Nennen Sie uns bitte zwei Wunschtermine.</pre></section>
   </div>
-  <h2>Teamarbeit in <em>OpenBot</em></h2>
-  <div class="raster">
-    <div class="karte"><h3 style="margin-top:0">Per Nachricht</h3><p>Ein Agent gibt Arbeit per Nachricht an einen Teammate ab.</p></div>
-    <div class="karte"><h3 style="margin-top:0">Antwort kommt zurück</h3><p>Das Ergebnis kommt als Nachricht zurück, am besten als JSON.</p></div>
-    <div class="karte"><h3 style="margin-top:0">Zuteilung</h3><p>Wer die Arbeit bekommt, entscheiden Titel und Beschreibung.</p></div>
-    <div class="karte"><h3 style="margin-top:0">Gruppen-Chat</h3><p>Mehrere Agenten in einem Kanal: Es spricht, wer angesprochen ist.</p></div>
-    <div class="karte"><h3 style="margin-top:0">Freigabe</h3><p>Senden, Löschen und Zahlen fragt der Agent vorher bei dir an.</p></div>
+  <h2>Teamarbeit in <em>OpenBot</em> oder in <em>Claude Code</em></h2>
+  <p class="leise">Folie 25 zeigt OpenBot. Dasselbe Prinzip geht direkt in Claude Code (Desktop-App, Bereich Code) – mit Dateien, die du öffnen und lesen kannst.</p>
+  <div class="rahmen" style="margin-top:12px;overflow-x:auto"><table>
+    <tr><th></th><th>OpenBot (Folie 25)</th><th>Claude Code</th></tr>
+    <tr><td><b>Per Nachricht</b></td><td>Ein Agent gibt Arbeit per Nachricht an einen Teammate ab.</td><td>Dein Chat startet einen Agenten mit einem Auftrag. Der Agent arbeitet in einem <b>eigenen, frischen Kontextfenster</b>.</td></tr>
+    <tr><td><b>Antwort kommt zurück</b></td><td>Das Ergebnis kommt als Nachricht zurück, am besten als JSON.</td><td>Das Ergebnis kommt in den Chat zurück, am besten als JSON – gespeichert in <code>uebergabe/</code> und <code>pruefung/</code>.</td></tr>
+    <tr><td><b>Zuteilung</b></td><td>Titel und Beschreibung entscheiden.</td><td><code>name:</code> und <code>description:</code> in <code>.claude/agents/&lt;agent&gt;.md</code> entscheiden – oder du nennst den Agenten beim Namen.</td></tr>
+    <tr><td><b>Gruppen-Chat</b></td><td>Mehrere Agenten in einem Kanal.</td><td>Kein Kanal: Dein Chat ist der Chef und ruft die Agenten der Reihe nach auf. Den Ablauf hält der Skill <code>macher-pruefer</code> fest.</td></tr>
+    <tr><td><b>Freigabe</b></td><td>Senden, Löschen und Zahlen fragt der Agent vorher an.</td><td>Die Agenten haben nur <code>tools: Read</code>. Was nicht in der Werkzeugliste steht, kann der Agent nicht. Gesendet wird nur nach deinem Ja im Chat.</td></tr>
+    <tr><td><b>Anweisungen</b></td><td><code>AGENTS.md</code> (Folie 13)</td><td><code>CLAUDE.md</code> im Ordner – gleiche Aufgabe. Eine vorhandene <code>AGENTS.md</code> bindest du mit der Zeile <code>@AGENTS.md</code> ein.</td></tr>
+  </table></div>
+
+  <h2>Basis-Übung in <em>Claude Code</em> (Folie 28)</h2>
+  <div class="paar">
+    <section class="karte"><h3 style="margin-top:0">Schritt für Schritt</h3><ol>
+      <li>In Claude (Bereich Code) den Ordner <code>lindgruen-tag08</code> öffnen.</li>
+      <li>Steckbriefe lesen: <code>.claude/agents/antwort-agent.md</code> und <code>.claude/agents/pruef-agent.md</code>. Eigene Agenten legst du genauso als Datei an.</li>
+      <li>Im Chat: „Lass den antwort-agent für den Fall raddatz einen Entwurf schreiben und bau absichtlich einen erfundenen Termin ein.“</li>
+      <li>Im Chat: „Lass den pruef-agent diesen Entwurf prüfen.“</li>
+      <li>Fertig, wenn der Prüfer deinen eingebauten Fehler findet (<code>ok: false</code>) und du die korrigierte Fassung freigibst.</li>
+    </ol></section>
+    <section class="karte"><h3 style="margin-top:0">Alles auf einmal</h3><pre>/macher-pruefer raddatz</pre><p>Der Skill führt Eingang → Antwort → Prüfung aus, höchstens drei Runden, und legt dir den Entwurf zur Freigabe vor. Ergebnisse siehst du danach in <code>entwuerfe/</code>, <code>pruefung/</code> und <code>protokoll/</code>.</p>
+    <h3>Plus-Übung (Folie 29)</h3><p>Euer Abteilungs-Team findet ihr in <code>teams/</code>: eigener Ordner je Abteilung, eigene Werkzeuge über den MCP-Server – siehe Ansicht „Teams und Werkzeuge“.</p></section>
   </div>
 </section>
