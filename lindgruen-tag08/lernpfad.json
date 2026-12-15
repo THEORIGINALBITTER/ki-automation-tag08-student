@@ -61,9 +61,12 @@
       }
     },
     {
-      "titel": "Rollen *schneiden*: der Steckbrief",
+      "titel": "Rollen *festlegen*: Aufgabe und Rechte",
       "worum": [
-        "Jeder Agent bekommt einen Steckbrief mit sechs Feldern: Titel, Beschreibung, Anweisungen, Skills, Werkzeuge, Rechte.",
+        "Eine Rolle besteht nicht nur aus Rechten. Zuerst kommt die Aufgabe, dann die Rechte.",
+        "1. Aufgabe: Wer macht was? Eingang sortiert, Macher schreibt, Prüfer prüft.",
+        "2. Rechte und Zugriffe: Sie folgen aus der Aufgabe. Ein Agent bekommt nur, was er für seine Aufgabe braucht. Der Prüfer liest nur, er ändert nichts.",
+        "Beides steht im Steckbrief: sechs Titel, Beschreibung, Anweisungen, Skills, Werkzeuge, Rechte.",
         "Die Beschreibung ist am wichtigsten: Danach wird entschieden, welcher Agent welche Arbeit bekommt. Sie muss genau sagen, wofür er zuständig ist – und was er nicht tut."
       ],
       "schaubild": [
@@ -105,7 +108,7 @@
         15
       ],
       "check": {
-        "frage": "Welche Beschreibung für den Prüf-Agenten ist gut geschnitten?",
+        "frage": "Welche Beschreibung für den Prüf-Agenten passt zur Rolle?",
         "optionen": [
           "Hilft beim Kundenservice.",
           "Prüft Entwürfe gegen die Prüfliste und meldet Mängel. Ändert nichts.",
