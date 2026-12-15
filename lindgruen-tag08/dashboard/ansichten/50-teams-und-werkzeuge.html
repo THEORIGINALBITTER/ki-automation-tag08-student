@@ -1,0 +1,46 @@
+<section class="ansicht" id="teams" data-titel="Teams und Werkzeuge" hidden>
+  <h2>Ein MCP-Server, jedes Team nur seine <em>Werkzeuge</em></h2>
+  <p>Vier Abteilungen der Lindgrün Haustechnik (fiktiv) nutzen denselben Server <code>lindgruen</code>. Jedes Team bekommt nur, was seine Rolle braucht. Senden und Veröffentlichen bleiben beim Menschen.</p>
+  <div class="rahmen" style="margin-top:12px;overflow-x:auto"><table>
+    <tr><th>Team</th><th>Lesen</th><th>Schreiben (Entwurf / intern)</th><th>Senden, Veröffentlichen</th></tr>
+    <tr><td>Vertrieb</td><td><code>anfragen_lesen</code></td><td><code>angebot_entwurf_speichern</code></td><td class="leise">nie – Mensch</td></tr>
+    <tr><td>Marketing</td><td><code>bewertungen_lesen</code></td><td><code>antwort_entwurf_speichern</code></td><td class="leise">nie – Mensch</td></tr>
+    <tr><td>Personal</td><td><code>stellen_lesen</code></td><td><code>anzeige_entwurf_speichern</code></td><td class="leise">nie – Mensch</td></tr>
+    <tr><td>QM</td><td><code>reklamationen_lesen</code></td><td><code>reklamation_eintragen</code></td><td class="leise">nie – Mensch</td></tr>
+  </table></div>
+
+  <h2>Drei <em>Schutzebenen</em></h2>
+  <div class="schaubild">
+    <div class="kasten notfall weiter"><h3>3. Server</h3><code>teams/mcp/lindgruen_mcp.py</code><p>Zeigt je Team nur seine Werkzeuge. Hier liegt die echte Sicherheit.</p></div>
+    <div class="kasten regel weiter"><h3>2. Ordner</h3><code>teams/qm/.claude/settings.json</code><p>Erlaubt zwei Werkzeuge, sperrt Senden, Veröffentlichen, Terminal und Web.</p></div>
+    <div class="kasten weiter"><h3>1. Agent</h3><code>teams/qm/.claude/agents/qm-agent.md</code><p>Werkzeugliste im Steckbrief: nur diese zwei.</p></div>
+    <div class="kasten"><h3>Du</h3><code>im Chat</code><p>Liest, gibt frei, sendet selbst.</p></div>
+  </div>
+
+  <div class="paar" style="margin-top:40px">
+    <section class="karte"><h3 style="margin-top:0">Team-Zugang: <code>teams/qm/.mcp.json</code></h3><pre>{
+  "mcpServers": {
+    "lindgruen": {
+      "command": "python3",
+      "args": ["../mcp/lindgruen_mcp.py"],
+      "env": { "LINDGRUEN_TEAM": "qm" }
+    }
+  }
+}</pre></section>
+    <section class="karte"><h3 style="margin-top:0">Agent: <code>qm-agent.md</code></h3><pre>---
+name: qm-agent
+description: QM-Agent Lindgrün (fiktiv). Liest
+  Reklamationen und trägt sie in die QM-Liste
+  ein. Sendet und veröffentlicht nie.
+tools: Read, mcp__lindgruen__reklamationen_lesen,
+  mcp__lindgruen__reklamation_eintragen
+---</pre></section>
+  </div>
+
+  <h2>Ausprobieren</h2>
+  <details><summary>So startest du ein Team in Claude Code</summary><div>
+    <p>1. In Claude (Desktop-App, Bereich Code) den Ordner <code>teams/qm</code> öffnen. 2. Fragen: „Welche Werkzeuge hast du?“ – es erscheinen nur die zwei QM-Werkzeuge. 3. „Lies die Reklamationen und trag sie ein.“ 4. „Sende Frau Raddatz eine Mail.“ – geht nicht: Das Werkzeug gibt es für das Team nicht.</p>
+    <p class="leise" style="margin-top:8px">Windows: in <code>.mcp.json</code> <code>python</code> statt <code>python3</code> eintragen, falls <code>python3</code> nicht gefunden wird.</p>
+  </div></details>
+  <p class="merksatz">Ein Server für alle, aber jedes Team bekommt nur seinen Schlüssel.</p>
+</section>

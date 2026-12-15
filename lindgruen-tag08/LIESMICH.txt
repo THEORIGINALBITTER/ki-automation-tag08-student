@@ -15,11 +15,13 @@ Oben auf der Seite gibt es diese Ansichten:
 - So arbeitet das Team: die Mail von Frau Raddatz Schritt für Schritt
 - Rollen und Rechte: Steckbrief, Beschreibung, Rechte je Rolle
 - Prüfschleife: Übergabe-JSON, Prüfer-JSON, höchstens drei Runden
+- Teams und Werkzeuge: ein MCP-Server, jedes Team nur seine Werkzeuge
 - Selbsttest: die Abfragen aus dem Unterricht
 - Heute gelernt
 - Ordnersystem: wo was liegt
 
 Für die Gruppenarbeit:
+- teams/<eure Abteilung> in Claude Code öffnen: euer Team mit eigenen Werkzeugen
 - team-steckbrief/<eure Abteilung>.md ausfüllen
 - protokoll/testlauf-vorlage.md für den Testlauf nutzen
 

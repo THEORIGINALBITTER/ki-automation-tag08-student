@@ -20,6 +20,7 @@ Fallfirma: Lindgrün Haustechnik GmbH (fiktiv). Alle Daten sind erfunden.
 | `pruefung/` | Antworten des Prüf-Agenten als JSON (`ok`, `maengel`) |
 | `team-steckbrief/` | Vorlage, Beispiel Kundenservice, je Abteilung (Vertrieb, Marketing, Personal, QM) |
 | `protokoll/` | Testlauf-Protokolle (Vorlage + Beispiel Raddatz) |
+| `teams/` | Ein MCP-Server für alle Abteilungen, je Team nur eigene Werkzeuge: `mcp/`, `daten/`, `vertrieb/`, `marketing/`, `personal/`, `qm/` |
 | `arbeitsblaetter/` | PDFs und Arbeitsblätter für die Teilnehmenden |
 | `dashboard/` | `bauen.py`, `seite.html` (Master), `start.py`, `ansichten/` (tageseigene Ansichten) |
 | `index.html` | Fertiges Dashboard, wird erzeugt – nicht von Hand ändern |
@@ -38,6 +39,7 @@ Fallfirma: Lindgrün Haustechnik GmbH (fiktiv). Alle Daten sind erfunden.
 - Jeder Agent macht eine Sache und hat nur die Rechte seiner Rolle (Folie 16). Der Prüfer ändert nichts, er meldet nur.
 - Macher und Prüfer: höchstens drei Runden. Bei `ok: true` oder nach Runde 3 entscheidet der Mensch.
 - Gesendet wird nichts ohne ausdrückliches Ja im Chat. An `example.org/.net/.com` wird nie gesendet.
+- Teams: Jedes Team bekommt nur die MCP-Werkzeuge seiner Rolle – beim Server (`LINDGRUEN_TEAM`), im Ordner (`settings.json`) und im Agenten (`tools:`). Senden und Veröffentlichen hat kein Team.
 - Bestehende Dateien in `uebergabe/`, `entwuerfe/`, `pruefung/` nicht überschreiben.
 
 ## Dashboard
