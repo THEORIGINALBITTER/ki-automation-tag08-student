@@ -15,6 +15,7 @@ Oben auf der Seite gibt es diese Ansichten:
 - So arbeitet das Team: die Mail von Frau Raddatz Schritt für Schritt
 - Rollen und Rechte: Steckbrief, Beschreibung, Rechte je Rolle
 - Prüfschleife: Übergabe-JSON, Prüfer-JSON, höchstens drei Runden
+- Lernpfad: in 6 Stationen verstehen, wie ein Multi-Agent-System funktioniert – hier anfangen!
 - Teams und Werkzeuge: ein MCP-Server, jedes Team nur seine Werkzeuge
 - Selbsttest: die Abfragen aus dem Unterricht
 - Heute gelernt

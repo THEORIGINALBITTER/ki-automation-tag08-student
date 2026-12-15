@@ -65,6 +65,29 @@ details>div{padding-bottom:14px}
 .karten div{border:1px solid var(--linie);border-radius:10px;padding:10px 12px}
 .karten b{display:block}
 .notiz{border-left:3px solid var(--akzent);padding:8px 14px;margin-top:18px;background:var(--bg);border-radius:0 8px 8px 0}
+/* Lernpfad */
+.lp-kopf{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:16px}
+.lp-balken{flex:1 1 240px;height:10px;background:var(--flaeche);border:1px solid var(--linie);border-radius:6px;overflow:hidden}
+.lp-balken div{height:100%;background:var(--akzent);transition:width .3s}
+.lp-schritte{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.lp-schritte button{min-width:44px;padding:6px 12px;font-variant-numeric:tabular-nums}
+.lp-schritte button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lp-schritte button.erledigt::after{content:" ✓"}
+.lp-schritte button:disabled{opacity:.45;cursor:not-allowed}
+.lp-station{background:var(--flaeche);border-radius:12px;padding:clamp(16px,3vw,28px);margin-top:16px}
+.lp-station>h3{font-size:24px;margin:6px 0 12px}
+.lp-teil{margin-top:22px}.lp-teil>b{display:block;color:var(--leise);font-weight:500;font-size:14px;margin-bottom:6px}
+.lp-alltag{border-left:3px solid var(--akzent);padding:8px 14px;background:var(--bg);border-radius:0 8px 8px 0}
+.lp-dateien{display:flex;flex-wrap:wrap;gap:8px}
+.lp-dateien button{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;min-height:36px;padding:6px 12px}
+.lp-folien{display:flex;flex-wrap:wrap;gap:8px}.lp-folien button{min-height:36px;padding:6px 12px;font-size:14px}
+.lp-dateien button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lp-ohnemit>div{background:var(--bg);border-radius:10px;padding:12px 16px}
+.lp-ohnemit .ohne{border-left:3px solid var(--akzent)}.lp-ohnemit .mit{border-left:3px solid #2e7d32}
+.lp-check .optionen{display:grid;gap:8px;margin-top:10px}
+.lp-check button.richtig{border-color:#2e7d32;box-shadow:inset 0 0 0 2px #2e7d32}
+.lp-check button.falsch{border-color:var(--akzent);box-shadow:inset 0 0 0 2px var(--akzent)}
+.lp-fuss{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:24px}
 /* Selbsttest */
 .frage{background:var(--flaeche);border-radius:12px;padding:16px 20px;margin-top:12px}
 .frage .optionen{display:grid;gap:8px;margin-top:10px}
@@ -91,7 +114,7 @@ details>div{padding-bottom:14px}
 .regel{border:2px dashed var(--leise)}
 .notfall{border:2px solid var(--akzent)}
 @media(max-width:1000px){.schaubild{grid-template-columns:minmax(0,1fr);max-width:560px}.weiter::after{content:"↓";right:auto;left:50%;top:auto;bottom:-34px;translate:-50% 0}}
-@media(max-width:900px){.zahlen{grid-template-columns:repeat(2,minmax(0,1fr))}.folienpaar,.ordnerpaar,.paar{grid-template-columns:minmax(0,1fr)}#foliendetail,#o-detail{position:static}}
+@media(max-width:900px){.zahlen{grid-template-columns:repeat(2,minmax(0,1fr))}.folienpaar,.ordnerpaar,.paar,.lp-ohnemit{grid-template-columns:minmax(0,1fr)}#foliendetail,#o-detail{position:static}}
 @media(max-width:700px){#titel nav{flex-wrap:nowrap;overflow-x:auto;width:100%;padding:4px}#titel nav button{flex:none}html{scroll-padding-top:150px}h1{font-size:24px}}
 </style>
 </head>
@@ -114,6 +137,14 @@ details>div{padding-bottom:14px}
   </div>
   <h2>Übungen heute</h2>
   <div class="raster" id="uebungen"></div>
+</section>
+
+<section class="ansicht" id="lernpfad" data-titel="Lernpfad" hidden>
+  <h2 id="lp-titel"></h2>
+  <p class="leise" id="lp-einleitung"></p>
+  <div class="lp-kopf"><span id="lp-stand" class="leise"></span><div class="lp-balken"><div id="lp-balken"></div></div><button id="lp-neu" type="button">Von vorn</button></div>
+  <nav class="lp-schritte" id="lp-schritte" aria-label="Stationen"></nav>
+  <div id="lp-station"></div>
 </section>
 
 <section class="ansicht" id="folien" data-titel="Folien" hidden>
@@ -326,6 +357,105 @@ $('baum').replaceChildren(...zeilen.map(z => {
   };
   return b;
 }));
+
+// Lernpfad – Stationen aus lernpfad.json, Fortschritt im Browser gespeichert
+// Station: titel, worum, alltag?, dateien[], ohne?, mit?, folien[], check{frage, optionen, richtig, erklaerung}
+const lp = D.lernpfad;
+if (!lp?.stationen?.length) {
+  $('lernpfad').remove();
+  ansichten.splice(ansichten.indexOf($('lernpfad')), 1);
+  $('nav').querySelector('[data-ziel=lernpfad]')?.remove();
+} else {
+  const st = lp.stationen;
+  const schluessel = 'lernpfad-tag' + tag.nummer;
+  let stand = { geschafft: [], aktuell: 0 };
+  try { stand = { ...stand, ...JSON.parse(localStorage.getItem(schluessel) || '{}') }; } catch (e) {}
+  const speichern = () => { try { localStorage.setItem(schluessel, JSON.stringify(stand)); } catch (e) {} };
+  const frei = i => i === 0 || stand.geschafft.includes(i - 1);
+  $('lp-titel').replaceChildren(akzent(lp.titel || 'Lernpfad'));
+  $('lp-einleitung').replaceChildren(akzent(lp.einleitung || ''));
+  $('lp-neu').onclick = () => { stand = { geschafft: [], aktuell: 0 }; speichern(); station(0); };
+  const teil = (titel, ...inhalt) => el('div', { class: 'lp-teil' }, el('b', {}, titel), ...inhalt);
+  const absatz = t => (Array.isArray(t) ? t : [t]).map(x => el('p', { style: 'margin-top:6px' }, akzent(x)));
+  function kopf(i) {
+    const n = stand.geschafft.length;
+    $('lp-stand').textContent = n === st.length ? `Geschafft: alle ${st.length} Stationen` : `Station ${i + 1} von ${st.length} · ${n} geschafft`;
+    $('lp-balken').style.width = (100 * n / st.length) + '%';
+    $('lp-schritte').replaceChildren(...st.map((s, k) => {
+      const b = el('button', { 'aria-current': k === i, title: ohneSterne(s.titel), class: stand.geschafft.includes(k) ? 'erledigt' : '' }, k + 1);
+      if (!frei(k)) b.disabled = true;
+      b.onclick = () => station(k);
+      return b;
+    }));
+  }
+  let ersteStation = true;
+  function station(i) {
+    if (!frei(i)) return;
+    if (!ersteStation) $('lernpfad').scrollIntoView();
+    ersteStation = false;
+    stand.aktuell = i; speichern(); kopf(i);
+    const s = st[i];
+    const box = el('article', { class: 'lp-station' }, el('span', { class: 'marke akzent' }, 'Station ' + (i + 1)), el('h3', {}, akzent(s.titel)));
+    box.append(teil('Worum geht es?', ...absatz(s.worum)));
+    if (s.alltag) box.append(teil('Wie im Alltag', el('div', { class: 'lp-alltag' }, ...absatz(s.alltag))));
+    if (s.dateien?.length) {
+      const vorschau = el('pre', { hidden: '' });
+      const knoepfe = s.dateien.map(p => {
+        const b = el('button', { 'aria-pressed': 'false', type: 'button' }, p);
+        b.onclick = () => {
+          const an = b.getAttribute('aria-pressed') !== 'true';
+          for (const x of knoepfe) x.setAttribute('aria-pressed', x === b && an);
+          vorschau.hidden = !an;
+          vorschau.textContent = dateien[p] ?? 'Keine Vorschau (Binärdatei oder zu groß).';
+        };
+        return b;
+      });
+      box.append(teil('So sieht es bei Lindgrün aus – klick auf eine Datei', el('div', { class: 'lp-dateien' }, knoepfe), vorschau));
+    }
+    if (s.ohne || s.mit) box.append(teil('Ohne und mit', el('div', { class: 'paar lp-ohnemit' },
+      el('div', { class: 'ohne' }, el('b', {}, 'Ohne'), ...absatz(s.ohne || '')),
+      el('div', { class: 'mit' }, el('b', {}, 'Mit'), ...absatz(s.mit || '')))));
+    if (s.folien?.length) box.append(teil('Dazu die Folien', el('div', { class: 'lp-folien' }, s.folien.map(nr => {
+      const f = folien.find(x => x.nr === nr);
+      const b = el('button', { type: 'button' }, 'Folie ' + nr + (f ? ' · ' + titelVon(f) : ''));
+      b.onclick = () => { if (!f) return; typ = 'alle'; for (const x of $('typfilter').children) x.setAttribute('aria-pressed', x.textContent === 'alle'); folienListe(); zeige('folien'); folieZeigen(f); if (innerWidth <= 900) $('foliendetail').scrollIntoView(); };
+      return b;
+    }))));
+    const weiter = el('button', { class: 'haupt', type: 'button' }, i + 1 < st.length ? 'Weiter zu Station ' + (i + 2) : 'Lernpfad abschließen');
+    weiter.hidden = !stand.geschafft.includes(i);
+    weiter.onclick = () => i + 1 < st.length ? station(i + 1) : fertig();
+    const c = s.check;
+    if (c) {
+      const erkl = el('p', { class: 'leise', style: 'margin-top:10px', hidden: '' });
+      const knoepfe = c.optionen.map((o, k) => {
+        const b = el('button', { type: 'button' }, akzent(o));
+        b.onclick = () => {
+          const ok = k === c.richtig;
+          b.classList.add(ok ? 'richtig' : 'falsch');
+          erkl.hidden = false;
+          erkl.replaceChildren(ok ? akzent('Richtig. ' + (c.erklaerung || '')) : 'Noch nicht. Lies „Worum geht es?“ noch einmal und versuch es erneut.');
+          if (ok) { if (!stand.geschafft.includes(i)) stand.geschafft.push(i); speichern(); kopf(i); weiter.hidden = false; }
+        };
+        return b;
+      });
+      box.append(teil('Check – erst danach geht es weiter', el('div', { class: 'lp-check' }, el('b', {}, akzent(c.frage)), el('div', { class: 'optionen' }, knoepfe), erkl)));
+    } else if (!stand.geschafft.includes(i)) { stand.geschafft.push(i); speichern(); kopf(i); weiter.hidden = false; }
+    const zurueck = el('button', { type: 'button' }, 'Zurück');
+    zurueck.disabled = i === 0; zurueck.onclick = () => station(i - 1);
+    box.append(el('div', { class: 'lp-fuss' }, zurueck, weiter));
+    $('lp-station').replaceChildren(box);
+  }
+  function fertig() {
+    kopf(st.length - 1);
+    $('lp-station').replaceChildren(el('article', { class: 'lp-station' }, el('span', { class: 'marke akzent' }, 'Geschafft'),
+      el('h3', {}, 'Du hast alle ' + st.length + ' Stationen geschafft.'),
+      ...(lp.merksatz ? [el('p', { class: 'merksatz' }, akzent(lp.merksatz))] : []),
+      el('div', { class: 'lp-fuss' }, Object.assign(el('button', { type: 'button' }, 'Zum Selbsttest'), { onclick: () => zeige('selbsttest') }),
+        Object.assign(el('button', { type: 'button' }, 'Station 1 ansehen'), { onclick: () => station(0) }))));
+    $('lernpfad').scrollIntoView();
+  }
+  stand.geschafft.length === st.length && stand.aktuell === st.length - 1 ? fertig() : station(frei(stand.aktuell) ? stand.aktuell : 0);
+}
 
 zeige(ansichten.some(a => '#' + a.id === location.hash) ? location.hash.slice(1) : ansichten[0].id);
 </script>

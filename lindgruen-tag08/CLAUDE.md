@@ -21,6 +21,7 @@ Fallfirma: Lindgrün Haustechnik GmbH (fiktiv). Alle Daten sind erfunden.
 | `team-steckbrief/` | Vorlage, Beispiel Kundenservice, je Abteilung (Vertrieb, Marketing, Personal, QM) |
 | `protokoll/` | Testlauf-Protokolle (Vorlage + Beispiel Raddatz) |
 | `teams/` | Ein MCP-Server für alle Abteilungen, je Team nur eigene Werkzeuge: `mcp/`, `daten/`, `vertrieb/`, `marketing/`, `personal/`, `qm/` |
+| `lernpfad.json` | Lernpfad „Wie funktioniert ein Multi-Agent-System?“ – 6 Stationen mit Check (Ansicht „Lernpfad“) |
 | `arbeitsblaetter/` | PDFs und Arbeitsblätter für die Teilnehmenden |
 | `dashboard/` | `bauen.py`, `seite.html` (Master), `start.py`, `ansichten/` (tageseigene Ansichten) |
 | `index.html` | Fertiges Dashboard, wird erzeugt – nicht von Hand ändern |

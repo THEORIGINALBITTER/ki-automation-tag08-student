@@ -1,4 +1,4 @@
-"""Baut index.html aus tag.json, folien.json und dashboard/ansichten/*.html.
+"""Baut index.html aus tag.json, folien.json, lernpfad.json (falls da) und dashboard/ansichten/*.html.
 
 MASTER-VERSION – kommt aus /Volumes/project_A/FA/master/tag-vorlage.
 Aufruf im Projektordner: python3 dashboard/bauen.py
@@ -32,6 +32,25 @@ def pruefen(tag, folien):
             raise ValueError(f"folien.json: Folie {i} braucht nr, typ und daten")
 
 
+def lernpfad_pruefen(lp, baum):
+    """lernpfad.json: Stationen mit titel, worum und Check (frage, optionen, richtig)."""
+    if not isinstance(lp, dict) or not isinstance(lp.get("stationen"), list):
+        raise ValueError("lernpfad.json braucht ein Objekt mit der Liste 'stationen'")
+    for i, s in enumerate(lp["stationen"], 1):
+        for feld in ("titel", "worum"):
+            if not s.get(feld):
+                raise ValueError(f"lernpfad.json: Station {i} braucht {feld!r}")
+        for pfad in s.get("dateien", []):
+            if pfad not in baum:
+                raise ValueError(f"lernpfad.json: Station {i} nennt {pfad!r}, die Datei gibt es nicht")
+        c = s.get("check")
+        if c is not None:
+            if not c.get("frage") or not isinstance(c.get("optionen"), list) or len(c["optionen"]) < 2:
+                raise ValueError(f"lernpfad.json: Station {i}: Check braucht frage und mindestens 2 optionen")
+            if not isinstance(c.get("richtig"), int) or not 0 <= c["richtig"] < len(c["optionen"]):
+                raise ValueError(f"lernpfad.json: Station {i}: 'richtig' muss die Nummer einer Option sein (ab 0)")
+
+
 def bauen():
     tag = json.loads(lesen(PROJEKT / "tag.json"))
     folien = json.loads(lesen(PROJEKT / "folien.json"))
@@ -56,7 +75,16 @@ def bauen():
             dateien[pfad] = lesen(d)[:MAX_VORSCHAU]
     baum.append("index.html")
 
-    daten = json.dumps({"tag": tag, "folien": folien, "baum": sorted(baum), "dateien": dateien},
+    lernpfad = None
+    if (PROJEKT / "lernpfad.json").exists():
+        lernpfad = json.loads(lesen(PROJEKT / "lernpfad.json"))
+        lernpfad_pruefen(lernpfad, baum)
+        if not lernpfad["stationen"]:
+            lernpfad = None
+    if lernpfad is None:
+        print("Hinweis: lernpfad.json fehlt oder ist leer – die Ansicht „Lernpfad“ wird ausgeblendet.")
+
+    daten = json.dumps({"tag": tag, "folien": folien, "lernpfad": lernpfad, "baum": sorted(baum), "dateien": dateien},
                        ensure_ascii=False).replace("<", "\\u003c")
     seite = lesen(PROJEKT / "dashboard" / "seite.html")
     seite = (seite.replace("<!-- TAG-ANSICHTEN -->", ansichten)
