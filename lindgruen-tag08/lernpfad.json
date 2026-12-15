@@ -1,6 +1,6 @@
 {
   "titel": "Wie funktioniert ein *Multi-Agent-System*?",
-  "einleitung": "In sechs Stationen vom „Warum mehrere Agenten?“ bis zu „Du gibst frei“. Jede Station zeigt die echten Dateien aus diesem Ordner. Die nächste Station wird frei, wenn du den Check geschafft hast.",
+  "einleitung": "In sieben Stationen vom „Warum mehrere Agenten?“ bis zu „Du gibst frei“. Jede Station zeigt die echten Dateien aus diesem Ordner. Die nächste Station wird frei, wenn du den Check geschafft hast.",
   "merksatz": "Jeder Agent macht eine Sache mit genau den Rechten, die er dafür braucht – und am Ende gibst du frei.",
   "stationen": [
     {
@@ -13,10 +13,18 @@
       "alltag": "Bei Lindgrün nimmt das Büro den Auftrag an, der Monteur baut ein, der Meister nimmt ab. Niemand käme auf die Idee, dass der Monteur nebenbei auch die Rechnung freigibt.",
       "ohne": "Ein Alleskönner-Agent: voller Kontext, alle Rechte, niemand kontrolliert ihn. Fehler fallen erst beim Kunden auf.",
       "mit": "Spezialisten mit kleinem Auftrag: freier Kontext, wenig Rechte, ein Prüfer sieht mit frischem Blick drauf.",
-      "folien": [6, 7, 8],
+      "folien": [
+        6,
+        7,
+        8
+      ],
       "check": {
         "frage": "Lindgrün will jede Terminbestätigung mit demselben festen Text verschicken. Was ist sinnvoll?",
-        "optionen": ["Ein Team aus drei Agenten mit Prüfer", "Ein Skill oder ein fester Ablauf reicht", "Für jeden Kunden ein eigener Agent"],
+        "optionen": [
+          "Ein Team aus drei Agenten mit Prüfer",
+          "Ein Skill oder ein fester Ablauf reicht",
+          "Für jeden Kunden ein eigener Agent"
+        ],
         "richtig": 1,
         "erklaerung": "Der Ablauf ist kurz und immer gleich. Ein Team lohnt sich erst bei vielen Schritten, verschiedenen Rechten oder teuren Fehlern."
       }
@@ -28,15 +36,58 @@
         "Die Beschreibung ist am wichtigsten: Danach wird entschieden, welcher Agent welche Arbeit bekommt. Sie muss genau sagen, wofür er zuständig ist – und was er nicht tut."
       ],
       "alltag": "Wie eine Stellenbeschreibung: „Monteur Sanitär – baut ein und repariert, schreibt keine Rechnungen.“ Wer das liest, weiß sofort, wer wofür zuständig ist.",
-      "dateien": ["team-steckbrief/beispiel-kundenservice.md", "team-steckbrief/vorlage.md", ".claude/agents/pruef-agent.md"],
+      "dateien": [
+        "team-steckbrief/beispiel-kundenservice.md",
+        "team-steckbrief/vorlage.md",
+        ".claude/agents/pruef-agent.md"
+      ],
       "ohne": "Beschreibung „Hilft bei Mails“: Jeder Agent fühlt sich für alles zuständig, Aufgaben landen beim Falschen.",
       "mit": "Beschreibung „Prüft Entwürfe gegen die Prüfliste. Ändert nichts.“: Klar, wann er dran ist und wo seine Grenze liegt.",
-      "folien": [13, 14, 15],
+      "folien": [
+        13,
+        14,
+        15
+      ],
       "check": {
         "frage": "Welche Beschreibung für den Prüf-Agenten ist gut geschnitten?",
-        "optionen": ["Hilft beim Kundenservice.", "Prüft Entwürfe gegen die Prüfliste und meldet Mängel. Ändert nichts.", "Prüft Entwürfe, verbessert sie und sendet sie ab."],
+        "optionen": [
+          "Hilft beim Kundenservice.",
+          "Prüft Entwürfe gegen die Prüfliste und meldet Mängel. Ändert nichts.",
+          "Prüft Entwürfe, verbessert sie und sendet sie ab."
+        ],
         "richtig": 1,
         "erklaerung": "Die Beschreibung sagt, was er tut und was nicht. Ein Prüfer, der selbst ändert und sendet, ist kein Prüfer mehr."
+      }
+    },
+    {
+      "titel": "Wie kommt der Agent an die *Dateien*?",
+      "worum": [
+        "Das Modell – Claude oder ChatGPT – sitzt im Internet und sieht deinen Rechner nicht. Es kann von sich aus keine Datei öffnen.",
+        "Dafür gibt es ein Programm auf deinem Rechner: OpenBot oder Claude Code. Es gibt dem Modell Werkzeuge wie „Datei lesen“ und „Datei schreiben“ – aber nur in einem Ordner, dem Arbeitsbereich.",
+        "Will der Agent die Prüfliste lesen, bittet das Modell das Programm darum. Das Programm liest die Datei auf deinem Rechner und schickt den Inhalt zurück. Diese Übergabe ist die Schnittstelle."
+      ],
+      "alltag": "Der Meister sitzt am Telefon und sieht die Baustelle nicht. Der Monteur vor Ort hat den Schlüssel zum Haus, schaut nach und berichtet. Der Meister denkt und entscheidet, der Monteur greift zu – aber nur in dem Haus, für das er den Schlüssel hat.",
+      "dateien": [
+        "pruefliste.md",
+        ".claude/agents/pruef-agent.md",
+        "CLAUDE.md"
+      ],
+      "ohne": "Im normalen Chat im Browser gibt es kein Programm auf deinem Rechner: Du kopierst Mail und Prüfliste von Hand in den Chat und das Ergebnis wieder zurück. Du bist der Bote.",
+      "mit": "Der Ordner lindgruen-tag08 ist der Arbeitsbereich. Der Prüf-Agent liest pruefliste.md und postfach/raddatz.txt selbst. Mehr als lesen darf er nicht (tools: Read).",
+      "folien": [
+        13,
+        25,
+        28
+      ],
+      "check": {
+        "frage": "Der Prüf-Agent soll pruefliste.md lesen. Wer öffnet die Datei wirklich?",
+        "optionen": [
+          "Das Modell im Internet greift direkt auf deinen Rechner zu",
+          "Das Programm auf deinem Rechner (OpenBot oder Claude Code) – im freigegebenen Ordner",
+          "Niemand – Agenten können grundsätzlich keine Dateien lesen"
+        ],
+        "richtig": 1,
+        "erklaerung": "Das Modell bittet, das Programm auf deinem Rechner liest – und nur im Ordner, den du freigegeben hast. Deshalb entscheidet der Zugriff im Programm, was ein Agent sehen darf."
       }
     },
     {
@@ -46,13 +97,25 @@
         "Bei Lindgrün hängen alle Abteilungen am selben MCP-Server – aber jedes Team sieht nur seine eigenen Werkzeuge. Abgesichert an drei Stellen: im Server, in den Ordner-Einstellungen und im Steckbrief des Agenten."
       ],
       "alltag": "Wie ein Schlüsselbund: Der Monteur bekommt den Schlüssel zum Lager, nicht den zur Kasse. Alle Schlüssel passen zum selben Gebäude – aber jeder hat nur seine.",
-      "dateien": ["teams/qm/.mcp.json", "teams/qm/.claude/settings.json", "teams/qm/.claude/agents/qm-agent.md", "teams/LIESMICH.md"],
+      "dateien": [
+        "teams/qm/.mcp.json",
+        "teams/qm/.claude/settings.json",
+        "teams/qm/.claude/agents/qm-agent.md",
+        "teams/LIESMICH.md"
+      ],
       "ohne": "Jeder Agent darf alles: Ein Fehler oder eine untergeschobene Anweisung in einer Kundenmail kann sofort eine Mail nach außen schicken.",
       "mit": "Der QM-Agent kann Reklamationen lesen und eintragen – mehr nicht. Ein Werkzeug zum Senden hat er gar nicht.",
-      "folien": [16, 17],
+      "folien": [
+        16,
+        17
+      ],
       "check": {
         "frage": "Was darf der Antwort-Agent laut Rechtetabelle?",
-        "optionen": ["Das Übergabe-JSON lesen und einen Entwurf schreiben", "Den Entwurf direkt an den Kunden senden", "Kundendaten im System ändern"],
+        "optionen": [
+          "Das Übergabe-JSON lesen und einen Entwurf schreiben",
+          "Den Entwurf direkt an den Kunden senden",
+          "Kundendaten im System ändern"
+        ],
         "richtig": 0,
         "erklaerung": "Er schreibt nur den Entwurf. Senden und Kundendaten ändern gehören nicht zu seiner Rolle."
       }
@@ -64,13 +127,23 @@
         "Was in der Mail nicht steht, ist null. So sieht der nächste Agent sofort, was fehlt, statt es zu erraten."
       ],
       "alltag": "Wie ein Auftragszettel im Büro: Kunde, Anliegen, Dringlichkeit – und ein leeres Feld bleibt leer, statt dass jemand eine Telefonnummer dazudichtet.",
-      "dateien": ["postfach/raddatz.txt", "feldliste-uebergabe.md", "uebergabe/raddatz.json"],
+      "dateien": [
+        "postfach/raddatz.txt",
+        "feldliste-uebergabe.md",
+        "uebergabe/raddatz.json"
+      ],
       "ohne": "Freitext „Frau Raddatz hat ein Problem mit dem Hahn“: Das zweite Anliegen geht verloren, die Kundennummer wird vielleicht erfunden.",
       "mit": "Feld zweites_anliegen = „Termin Heizungswartung“, kundennummer = null, fehlende_angaben listet, was nachgefragt werden muss.",
-      "folien": [21],
+      "folien": [
+        21
+      ],
       "check": {
         "frage": "In der Mail von Frau Raddatz steht keine Kundennummer. Was gehört ins Feld kundennummer?",
-        "optionen": ["Eine passende Nummer schätzen", "null – und „kundennummer“ in fehlende_angaben", "Das Feld einfach weglassen"],
+        "optionen": [
+          "Eine passende Nummer schätzen",
+          "null – und „kundennummer“ in fehlende_angaben",
+          "Das Feld einfach weglassen"
+        ],
         "richtig": 1,
         "erklaerung": "Was fehlt, ist null. Nichts erfinden, nichts weglassen – sonst weiß der nächste Agent nicht, dass er nachfragen muss."
       }
@@ -82,13 +155,27 @@
         "Mängel gehen zurück an den Macher. Das wiederholt sich höchstens drei Runden – dann entscheidet der Mensch."
       ],
       "alltag": "Wie Monteur und Meister bei der Abnahme: Der Meister baut nicht selbst um, er schreibt auf, was nicht passt. Der Monteur bessert nach.",
-      "dateien": ["pruefliste.md", "entwuerfe/raddatz-runde1.txt", "pruefung/raddatz-runde1.json", "entwuerfe/raddatz-runde2.txt", "pruefung/raddatz-runde2.json"],
+      "dateien": [
+        "pruefliste.md",
+        "entwuerfe/raddatz-runde1.txt",
+        "pruefung/raddatz-runde1.json",
+        "entwuerfe/raddatz-runde2.txt",
+        "pruefung/raddatz-runde2.json"
+      ],
       "ohne": "Runde 1 wäre so rausgegangen: mit einem Termin, der nie in der Mail stand, und ohne Antwort zur Heizungswartung.",
       "mit": "Der Prüfer meldet beide Mängel, Runde 2 behebt sie, der Prüfer gibt ok: true.",
-      "folien": [22, 23, 24],
+      "folien": [
+        22,
+        23,
+        24
+      ],
       "check": {
         "frage": "Der Prüfer meldet ok: false nach Runde 3. Was passiert?",
-        "optionen": ["Der Prüfer korrigiert den Entwurf selbst", "Es geht endlos weiter, bis ok: true kommt", "Der Mensch entscheidet"],
+        "optionen": [
+          "Der Prüfer korrigiert den Entwurf selbst",
+          "Es geht endlos weiter, bis ok: true kommt",
+          "Der Mensch entscheidet"
+        ],
         "richtig": 2,
         "erklaerung": "Höchstens drei Runden. Danach – oder bei ok: true – entscheidet der Mensch. Der Prüfer ändert nie selbst."
       }
@@ -100,13 +187,24 @@
         "Auch ok: true vom Prüfer heißt nicht „blind durchwinken“: Du trägst die Verantwortung für das, was rausgeht."
       ],
       "alltag": "Der Meister unterschreibt die Abnahme – nicht, weil der Monteur schlecht wäre, sondern weil jemand verantwortlich sein muss.",
-      "dateien": ["entwuerfe/raddatz-runde2.txt", "protokoll/raddatz-beispiel.md", ".claude/skills/macher-pruefer/SKILL.md"],
+      "dateien": [
+        "entwuerfe/raddatz-runde2.txt",
+        "protokoll/raddatz-beispiel.md",
+        ".claude/skills/macher-pruefer/SKILL.md"
+      ],
       "ohne": "Das Team sendet selbst: Ein Fehler, den auch der Prüfer übersieht, landet direkt beim Kunden.",
       "mit": "Du liest, gibst frei und sendest. Das Protokoll hält fest, welche Runde was ergeben hat.",
-      "folien": [16, 28],
+      "folien": [
+        16,
+        28
+      ],
       "check": {
         "frage": "Der Prüfer meldet ok: true. Was machst du?",
-        "optionen": ["Sofort senden – der Prüfer hat ja geprüft", "Den Entwurf lesen, dann freigeben und selbst senden", "Den Entwurf löschen und neu schreiben lassen"],
+        "optionen": [
+          "Sofort senden – der Prüfer hat ja geprüft",
+          "Den Entwurf lesen, dann freigeben und selbst senden",
+          "Den Entwurf löschen und neu schreiben lassen"
+        ],
         "richtig": 1,
         "erklaerung": "Der Prüfer hilft, er ersetzt dich nicht. Lesen, freigeben, senden bleibt beim Menschen."
       }

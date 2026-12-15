@@ -26,6 +26,31 @@ wir schauen uns den Hahn an und machen die Wartung gleich mit. Nennen Sie uns bi
     <tr><td><b>Anweisungen</b></td><td><code>AGENTS.md</code> (Folie 13)</td><td><code>CLAUDE.md</code> im Ordner – gleiche Aufgabe. Eine vorhandene <code>AGENTS.md</code> bindest du mit der Zeile <code>@AGENTS.md</code> ein.</td></tr>
   </table></div>
 
+  <h2>Wie kommt der Agent an den <em>Lindgrün-Ordner</em>? Die <em>Schnittstelle</em></h2>
+  <p>Das Modell (Claude, ChatGPT) läuft im Internet und sieht deinen Rechner nicht. Ein Programm auf deinem Rechner – OpenBot oder Claude Code – liest und schreibt für den Agenten, aber nur im freigegebenen Ordner.</p>
+  <div class="schaubild">
+    <div class="kasten weiter"><h3>1. Du</h3><code>Auftrag im Chat</code><p>„Prüf den Entwurf für raddatz.“</p></div>
+    <div class="kasten weiter"><h3>2. Modell</h3><code>im Internet</code><p>Denkt und bittet: „Bitte lies pruefliste.md.“</p></div>
+    <div class="kasten notfall weiter"><h3>3. Programm</h3><code>OpenBot / Claude Code</code><p>Läuft auf deinem Rechner. Prüft den Zugriff, liest die Datei, schickt den Inhalt zurück.</p></div>
+    <div class="kasten regel weiter"><h3>4. Arbeitsbereich</h3><code>lindgruen-tag08/</code><p>Nur dieser Ordner. Alles andere auf dem Rechner bleibt zu.</p></div>
+    <div class="kasten"><h3>5. Ergebnis</h3><code>pruefung/*.json</code><p>Das Modell antwortet mit ok und maengel.</p></div>
+  </div>
+  <div class="paar" style="margin-top:40px">
+    <section class="karte"><h3 style="margin-top:0">In <em>OpenBot</em> (aus Tag 7)</h3><ul>
+      <li>Jeder Agent hat einen <b>eigenen Ordner</b> – das ist sein Arbeitsbereich.</li>
+      <li>Zugriff wählst du je Agent: <b>Nur Arbeitsbereich</b>, <b>Erst fragen</b> oder <b>Voller Zugriff</b>. Neue Agenten starten mit „Voller Zugriff“ – auf „Erst fragen“ stellen.</li>
+      <li>Agenten schicken sich Texte und Dateien als Nachricht.</li>
+      <li>Für Folie 28: Mail <code>postfach/raddatz.txt</code> und <code>pruefliste.md</code> in den Arbeitsbereich der Agenten legen – oder, wie an Tag 7, den Text in den Chat kopieren.</li>
+    </ul></section>
+    <section class="karte"><h3 style="margin-top:0">In <em>Claude Code</em></h3><ul>
+      <li>Der Ordner, den du öffnest, ist der Arbeitsbereich: hier <code>lindgruen-tag08</code>. Alle Agenten in <code>.claude/agents/</code> arbeiten darin.</li>
+      <li>Werkzeuge stehen im Steckbrief: <code>tools: Read</code> heißt nur lesen.</li>
+      <li>Was erlaubt oder gesperrt ist, steht in <code>.claude/settings.json</code>. Alles andere fragt Claude vorher.</li>
+      <li>Nichts kopieren: Der Prüf-Agent liest Mail und Prüfliste selbst.</li>
+    </ul></section>
+  </div>
+  <p class="merksatz">Das Modell denkt, das Programm greift zu – und nur dort, wo du den Schlüssel gegeben hast.</p>
+
   <h2>Basis-Übung in <em>Claude Code</em> (Folie 28)</h2>
   <div class="paar">
     <section class="karte"><h3 style="margin-top:0">Schritt für Schritt</h3><ol>
