@@ -1,0 +1,31 @@
+<section class="ansicht" id="rollen" data-titel="Rollen und Rechte" hidden>
+  <h2>Steckbrief eines <em>Agenten</em></h2>
+  <p>Diese sechs Felder füllst du für jeden Agenten deines Teams aus: <code>team-steckbrief/</code></p>
+  <div class="raster">
+    <div class="karte"><h3 style="margin-top:0">Titel</h3><p>Kurz, was er ist: „Eingangs-Agent Kundenservice“.</p></div>
+    <div class="karte"><h3 style="margin-top:0">Beschreibung</h3><p>Wofür er zuständig ist. Danach bekommt er Arbeit zugeteilt.</p></div>
+    <div class="karte"><h3 style="margin-top:0">Anweisungen</h3><p>Dauerhafte Regeln in der Anweisungsdatei AGENTS.md.</p></div>
+    <div class="karte"><h3 style="margin-top:0">Skills</h3><p>Deine Skills aus Woche 1 wiederverwenden, nicht neu bauen.</p></div>
+    <div class="karte"><h3 style="margin-top:0">Werkzeuge</h3><p>Nur die MCP-Verbindungen, die seine Rolle braucht.</p></div>
+    <div class="karte"><h3 style="margin-top:0">Rechte</h3><p>So wenig wie nötig: lesen ja, senden nein.</p></div>
+  </div>
+
+  <h2>Die <em>Beschreibung</em>: vage oder treffend?</h2>
+  <div class="rahmen" style="margin-top:12px;overflow-x:auto"><table>
+    <tr><th>Rolle</th><th>Vage</th><th>Treffend</th></tr>
+    <tr><td>Eingang</td><td class="leise">Hilft beim Kundenservice.</td><td>Sortiert neue Kundenmails, gibt JSON nach Feldliste zurück.</td></tr>
+    <tr><td>Antwort</td><td class="leise">Schreibt Texte.</td><td>Schreibt Antwortentwürfe aus dem JSON. Sendet nie.</td></tr>
+    <tr><td>Prüfung</td><td class="leise">Kontrolliert alles.</td><td>Prüft Entwürfe gegen die Prüfliste. Ändert nichts.</td></tr>
+  </table></div>
+  <p class="leise" style="margin-top:8px">Gute Beschreibung: was er tut, wann, und was er nie tut. Höchstens 200 Zeichen.</p>
+
+  <h2>Rechte je <em>Rolle</em></h2>
+  <div class="rahmen" style="margin-top:12px;overflow-x:auto"><table>
+    <tr><th>Rolle</th><th>Darf</th><th>Darf nicht</th></tr>
+    <tr><td>Eingang</td><td>Postfach lesen, JSON schreiben</td><td>Antworten, senden, löschen</td></tr>
+    <tr><td>Antwort</td><td>JSON lesen, Entwurf schreiben</td><td>Senden, Kundendaten ändern</td></tr>
+    <tr><td>Prüfung</td><td>Entwurf und Prüfliste lesen</td><td>Entwurf ändern, senden</td></tr>
+    <tr><td><b>Du</b></td><td>Lesen, freigeben, senden</td><td>Blind durchwinken</td></tr>
+  </table></div>
+  <p class="merksatz">Minimalprinzip: Der Monteur bekommt den Kellerschlüssel, nicht den Tresor.</p>
+</section>

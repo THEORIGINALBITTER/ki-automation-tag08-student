@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITEL__</title>
+<style>
+/* MASTER-DESIGN – gleich wie tag06/tag07. Nicht pro Tag ändern, sondern im Master. */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--flaeche:light-dark(#fff,#1f2124);--ink:light-dark(#111,#f1f1f1);--leise:light-dark(#55585e,#a9adb5);--linie:light-dark(#cfd2d6,#383b40);--akzent:light-dark(#c73c00,#ff7a3d);--aufakzent:light-dark(#fff,#141517)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,-apple-system,"Segoe UI",Roboto,sans-serif}
+#titel>div,.ansicht{max-width:1240px;margin:auto;padding:24px max(16px,3vw)}
+html{scroll-padding-top:110px;overflow-anchor:none}
+#titel{position:sticky;top:0;z-index:1;background:var(--bg);border-bottom:1px solid var(--linie)}
+#titel>div{padding-block:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 24px}
+#titel .filter{margin:0;gap:6px}#titel nav button{padding:8px 10px;font-size:15px}
+.ansicht>h2{margin-bottom:6px}.ansicht>h2:not(:first-child){margin-top:40px}
+h1{font-size:30px;line-height:1.1;margin:0 0 4px;font-weight:600}
+h2{font-size:22px;line-height:1.2;margin:0}
+h3{font-size:16px;margin:24px 0 8px}
+p{margin:0}
+em{font-style:normal;color:var(--akzent)}
+.leise{color:var(--leise)}
+a{color:inherit;text-underline-offset:3px}a:hover{color:var(--akzent)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}
+.filter{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+button{font:inherit;color:inherit;background:var(--flaeche);border:1px solid var(--linie);border-radius:8px;min-height:44px;padding:8px 16px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+.filter button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.haupt{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rahmen,.karte{background:var(--flaeche);border-radius:12px;padding:16px 20px}
+.zahlen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 12px}
+.zahlen div{background:var(--flaeche);border-radius:12px;padding:16px 20px}
+.zahlen b{display:block;font-size:36px;line-height:1.1;font-weight:600}
+.paar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:12px}
+.merksatz{font-size:22px;line-height:1.35;font-weight:600;margin:20px 0 0;max-width:34em}
+.marke{font:600 13px/1.5 Geist,-apple-system,"Segoe UI",Roboto,sans-serif;border:1px solid currentColor;border-radius:5px;padding:0 6px;flex:none}
+.marke.akzent{color:var(--akzent)}
+pre,code{font-family:ui-monospace,Menlo,Consolas,monospace}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.55;background:var(--bg);border-radius:8px;padding:16px;margin:8px 0 12px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 16px 10px 0;border-bottom:1px solid var(--linie)}
+th{color:var(--leise);font-weight:500}tr:last-child td{border-bottom:0}
+details{background:var(--flaeche);border:1px solid var(--linie);border-radius:10px;margin-top:8px;padding:0 16px}
+summary{cursor:pointer;padding:12px 0;min-height:44px}
+details>div{padding-bottom:14px}
+/* Zeitleiste */
+.zeitleiste{display:grid;gap:0;margin-top:16px;border-left:2px solid var(--linie);padding-left:20px}
+.zeitleiste div{position:relative;padding:8px 0 12px}
+.zeitleiste div::before{content:"";position:absolute;left:-27px;top:15px;width:12px;height:12px;border-radius:50%;background:var(--ink)}
+.zeitleiste b{font-variant-numeric:tabular-nums;margin-right:10px}
+/* Folien */
+.folienpaar{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:16px;align-items:start;margin-top:16px}
+#folienliste{display:grid;gap:6px;max-height:75vh;overflow:auto;padding:2px}
+#folienliste button{display:flex;gap:10px;align-items:center;text-align:left;padding:8px 12px}
+#folienliste button[aria-current=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+#folienliste .nr{font-variant-numeric:tabular-nums;color:var(--leise);width:2em;flex:none}
+#folienliste .t{flex:1}
+#foliendetail{background:var(--flaeche);border-radius:12px;padding:clamp(16px,3vw,28px);position:sticky;top:110px}
+#foliendetail h3{font-size:24px;margin:8px 0 14px}
+#foliendetail ul{padding-left:1.2em;margin:0}#foliendetail li{margin:4px 0}
+.karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.karten div{border:1px solid var(--linie);border-radius:10px;padding:10px 12px}
+.karten b{display:block}
+.notiz{border-left:3px solid var(--akzent);padding:8px 14px;margin-top:18px;background:var(--bg);border-radius:0 8px 8px 0}
+/* Selbsttest */
+.frage{background:var(--flaeche);border-radius:12px;padding:16px 20px;margin-top:12px}
+.frage .optionen{display:grid;gap:8px;margin-top:10px}
+.frage button.richtig{border-color:#2e7d32;box-shadow:inset 0 0 0 2px #2e7d32}
+.frage button.falsch{border-color:var(--akzent);box-shadow:inset 0 0 0 2px var(--akzent)}
+/* Ordnersystem */
+.ordnerpaar{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:12px;align-items:start;margin-top:12px}
+#baum,#o-detail{background:var(--flaeche);border-radius:12px;padding:16px 20px}
+#baum button{display:flex;align-items:center;gap:10px;width:100%;min-height:32px;padding:2px 8px;border-color:transparent;border-radius:6px;background:none;text-align:left;font:15px/1.4 ui-monospace,Menlo,Consolas,monospace}
+#baum button:hover{border-color:var(--linie)}
+#baum button[aria-current=true]{background:var(--ink);color:var(--bg)}
+#baum .ordner{font-weight:700}
+#o-detail{position:sticky;top:110px}
+#o-detail h3{margin:0;font:600 18px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+#o-inhalt{max-height:55vh;overflow:auto}
+/* Schaubild-Kästen für tageseigene Ansichten (wie tag06) */
+.schaubild{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:40px 36px;margin-top:24px}
+.kasten{position:relative;background:var(--flaeche);border:1px solid var(--linie);border-radius:12px;padding:14px 16px;font-size:15px}
+.kasten h3{margin:0;font-size:18px}
+.kasten code{color:var(--leise);font-size:13px;overflow-wrap:anywhere}
+.kasten p{margin-top:6px}
+.kasten::after{position:absolute;font-size:26px;line-height:1;font-weight:600}
+.weiter::after{content:"→";right:-32px;top:50%;translate:0 -50%}
+.regel{border:2px dashed var(--leise)}
+.notfall{border:2px solid var(--akzent)}
+@media(max-width:1000px){.schaubild{grid-template-columns:minmax(0,1fr);max-width:560px}.weiter::after{content:"↓";right:auto;left:50%;top:auto;bottom:-34px;translate:-50% 0}}
+@media(max-width:900px){.zahlen{grid-template-columns:repeat(2,minmax(0,1fr))}.folienpaar,.ordnerpaar,.paar{grid-template-columns:minmax(0,1fr)}#foliendetail,#o-detail{position:static}}
+@media(max-width:700px){#titel nav{flex-wrap:nowrap;overflow-x:auto;width:100%;padding:4px}#titel nav button{flex:none}html{scroll-padding-top:150px}h1{font-size:24px}}
+</style>
+</head>
+<body>
+<header id="titel">
+  <div>
+    <div>
+      <h1 id="kopf-titel"></h1>
+      <p class="leise" id="kopf-unter"></p>
+    </div>
+    <nav class="filter" aria-label="Ansicht" id="nav"></nav>
+  </div>
+</header>
+
+<section class="ansicht" id="ueberblick" data-titel="Tag auf einen Blick">
+  <div class="zahlen" id="kennzahlen"></div>
+  <div class="paar">
+    <section class="karte"><h2>Agenda</h2><div id="agenda"></div></section>
+    <section class="karte"><h2>Tagesablauf</h2><div id="ablaufliste" class="zeitleiste"></div></section>
+  </div>
+  <h2>Übungen heute</h2>
+  <div class="raster" id="uebungen"></div>
+</section>
+
+<section class="ansicht" id="folien" data-titel="Folien" hidden>
+  <h2>Alle Folien des Tages</h2>
+  <p class="leise">Stand aus AZAV OS. Klick auf eine Folie zeigt den Inhalt.</p>
+  <div class="filter" id="typfilter"></div>
+  <div class="folienpaar">
+    <div id="folienliste"></div>
+    <div id="foliendetail"></div>
+  </div>
+</section>
+
+<!-- TAG-ANSICHTEN -->
+
+<section class="ansicht" id="selbsttest" data-titel="Selbsttest" hidden>
+  <h2>Teste dich</h2>
+  <p class="leise">Die Abfragen aus dem Unterricht. Klick auf eine Antwort.</p>
+  <div id="fragen"></div>
+</section>
+
+<section class="ansicht" id="gelernt" data-titel="Heute gelernt" hidden>
+  <h2>Das haben wir heute gelernt</h2>
+  <div id="zusammenfassung"></div>
+  <h2>Nächster Tag</h2>
+  <p id="ausblick" class="leise"></p>
+</section>
+
+<section class="ansicht" id="ordner" data-titel="Ordnersystem" hidden>
+  <h2>Wo liegt was?</h2>
+  <p class="leise">Klick auf eine Datei zeigt ihren Inhalt.</p>
+  <div class="ordnerpaar">
+    <div id="baum"></div>
+    <div id="o-detail"><h3 id="o-pfad">Datei wählen</h3><div id="o-inhalt"></div></div>
+  </div>
+</section>
+
+<script type="application/json" id="daten">__DATEN__</script>
+<script>
+const D = JSON.parse(document.getElementById('daten').textContent);
+const { tag, folien, baum, dateien } = D;
+const $ = id => document.getElementById(id);
+const el = (name, attrs = {}, ...kinder) => {
+  const e = document.createElement(name);
+  for (const [k, v] of Object.entries(attrs)) k === 'class' ? e.className = v : e.setAttribute(k, v);
+  for (const k of kinder.flat()) if (k != null) e.append(k instanceof Node ? k : String(k));
+  return e;
+};
+// *Akzentwort* -> <em>
+const akzent = text => {
+  const f = document.createDocumentFragment();
+  String(text ?? '').split(/\*([^*]+)\*/).forEach((teil, i) => f.append(i % 2 ? el('em', {}, teil) : teil));
+  return f;
+};
+const ohneSterne = t => String(t ?? '').replace(/\*/g, '');
+const titelVon = f => ohneSterne(f.daten?.titel || f.daten?.text || f.daten?.abfrage?.frage || f.typ);
+
+// Kopf
+document.title = tag.titel;
+$('kopf-titel').textContent = tag.titel;
+$('kopf-unter').textContent = tag.untertitel || '';
+
+// Navigation aus allen Ansichten (Master + tageseigene)
+const ansichten = [...document.querySelectorAll('.ansicht')];
+function zeige(id) {
+  for (const a of ansichten) a.hidden = a.id !== id;
+  for (const b of $('nav').children) b.setAttribute('aria-pressed', b.dataset.ziel === id);
+  history.replaceState(null, '', '#' + id);
+  scrollTo(0, 0);
+}
+$('nav').replaceChildren(...ansichten.map(a => {
+  const b = el('button', { 'aria-pressed': 'false', 'data-ziel': a.id }, a.dataset.titel || a.id);
+  b.onclick = () => zeige(a.id);
+  return b;
+}));
+
+// Überblick
+const nachTyp = typ => folien.filter(f => f.typ === typ);
+const agenda = nachTyp('aufzaehlung')[0];
+const ablauf = nachTyp('zeitleiste')[0];
+const uebungen = nachTyp('uebung');
+$('kennzahlen').replaceChildren(
+  el('div', {}, el('b', {}, tag.nummer ? 'Tag ' + tag.nummer : '–'), el('span', { class: 'leise' }, tag.datum_lang || tag.datum || '')),
+  el('div', {}, el('b', {}, folien.length), el('span', { class: 'leise' }, 'Folien')),
+  el('div', {}, el('b', {}, uebungen.length), el('span', { class: 'leise' }, 'Übungen')),
+  el('div', {}, el('b', {}, nachTyp('abfrage').length), el('span', { class: 'leise' }, 'Abfragen')));
+$('agenda').replaceChildren(agenda ? el('ul', {}, (agenda.daten.punkte || []).map(p => el('li', {}, akzent(p)))) : el('p', { class: 'leise' }, 'Keine Agenda-Folie.'));
+$('ablaufliste').replaceChildren(...(ablauf?.daten.karten || []).map(k => el('div', {}, el('b', {}, k.titel), k.text)));
+$('uebungen').replaceChildren(...uebungen.map(f => {
+  const d = f.daten;
+  const k = el('div', { class: 'karte' }, el('h3', { style: 'margin-top:0' }, akzent(d.titel)));
+  if (d.dauer) k.append(el('p', { class: 'leise' }, d.dauer));
+  for (const key of ['text', 'aufgabe', 'beschreibung']) if (typeof d[key] === 'string') k.append(el('p', {}, akzent(d[key])));
+  for (const key of ['punkte', 'schritte', 'auftrag']) if (Array.isArray(d[key])) k.append(el('ul', {}, d[key].map(p => el('li', {}, akzent(typeof p === 'string' ? p : (p.titel ? p.titel + ': ' : '') + (p.text || ''))))));
+  k.append(el('p', { class: 'leise', style: 'margin-top:8px' }, 'Folie ' + f.nr));
+  return k;
+}));
+
+// Folien – allgemeiner Renderer für alle Folientypen
+function inhalt(wert) {
+  if (wert == null) return null;
+  if (typeof wert === 'string' || typeof wert === 'number') return el('p', {}, akzent(wert));
+  if (Array.isArray(wert)) {
+    if (wert.every(x => typeof x === 'string')) return el('ul', {}, wert.map(x => el('li', {}, akzent(x))));
+    if (wert.every(x => x && typeof x === 'object' && !Array.isArray(x))) return el('div', { class: 'karten' }, wert.map(x => el('div', {}, x.titel ? el('b', {}, akzent(x.titel)) : null, x.text ? akzent(x.text) : null, x.punkte ? inhalt(x.punkte) : null)));
+    return el('pre', {}, JSON.stringify(wert, null, 2));
+  }
+  return el('pre', {}, JSON.stringify(wert, null, 2));
+}
+function folieZeigen(f) {
+  const d = f.daten || {};
+  const box = $('foliendetail');
+  box.replaceChildren(el('span', { class: 'marke akzent' }, f.typ), el('span', { class: 'leise' }, '  Folie ' + f.nr));
+  box.append(el('h3', {}, akzent(d.titel || d.text || d.abfrage?.frage || '')));
+  if (f.typ === 'vergleich' && d.zeilen) {
+    box.append(el('div', { style: 'overflow-x:auto' }, el('table', {},
+      d.spalten ? el('tr', {}, d.spalten.map(s => el('th', {}, s))) : null,
+      d.zeilen.map(z => el('tr', {}, z.map(c => el('td', {}, akzent(c))))))));
+  } else if (f.typ === 'abfrage' && d.abfrage) {
+    const a = d.abfrage;
+    if (a.schritte) box.append(el('ol', {}, a.schritte.map(x => el('li', {}, akzent(x)))));
+    if (a.zeilen) box.append(el('ul', {}, a.zeilen.map((z, i) => el('li', {}, (a.fehler || []).includes(i) ? el('b', {}, akzent(z + ' ✗')) : akzent(z)))));
+    if (a.hinweis) box.append(el('p', { class: 'leise' }, a.hinweis));
+    box.append(el('ul', {}, (a.optionen || []).map((o, i) => el('li', {}, (a.richtig || []).includes(i) ? el('b', {}, akzent(o + ' ✓')) : akzent(o)))));
+    if (a.erklaerung) box.append(el('p', { class: 'leise' }, akzent(a.erklaerung)));
+  } else if (f.typ === 'visualisierung') {
+    if (d.beschreibung) box.append(el('p', {}, akzent(d.beschreibung)));
+    box.append(el('p', { class: 'leise', style: 'margin-top:8px' }, 'Interaktive Visualisierung – im Unterricht in AZAV OS durchklicken.'));
+  } else if (d.links && d.rechts) {
+    box.append(el('div', { class: 'paar' },
+      el('div', { class: 'rahmen', style: 'background:var(--bg)' }, el('b', {}, d.links_titel || ''), inhalt(d.links)),
+      el('div', { class: 'rahmen', style: 'background:var(--bg)' }, el('b', {}, d.rechts_titel || ''), inhalt(d.rechts))));
+  } else if (f.typ === 'code' && (d.code || d.inhalt)) {
+    if (d.text) box.append(el('p', {}, akzent(d.text)));
+    box.append(el('pre', {}, d.code || d.inhalt));
+  } else {
+    for (const [k, v] of Object.entries(d)) {
+      if (['titel', 'visualisierung', 'symbol', 'bild', 'sprache', 'adresse'].includes(k) || k.endsWith('_symbol')) continue;
+      if (k === 'text' && !d.titel) continue;
+      const teil = inhalt(v);
+      if (teil) { if (!['punkte', 'karten', 'text'].includes(k)) box.append(el('p', { class: 'leise', style: 'margin-top:10px' }, k)); box.append(teil); }
+    }
+  }
+  if (f.notizen) box.append(el('div', { class: 'notiz' }, el('b', {}, 'Sprechernotiz'), el('p', {}, f.notizen)));
+  for (const b of $('folienliste').children) b.setAttribute('aria-current', b.dataset.nr == f.nr);
+}
+let typ = 'alle';
+function folienListe() {
+  const liste = folien.filter(f => typ === 'alle' || f.typ === typ);
+  $('folienliste').replaceChildren(...liste.map(f => {
+    const b = el('button', { 'data-nr': f.nr }, el('span', { class: 'nr' }, f.nr), el('span', { class: 't' }, titelVon(f)), el('span', { class: 'marke' }, f.typ));
+    b.onclick = () => folieZeigen(f);
+    return b;
+  }));
+  if (liste[0]) folieZeigen(liste[0]); else $('foliendetail').replaceChildren(el('p', { class: 'leise' }, 'Keine Folien.'));
+}
+const typen = ['alle', ...new Set(folien.map(f => f.typ))];
+$('typfilter').replaceChildren(...typen.map(t => {
+  const b = el('button', { 'aria-pressed': t === typ }, t);
+  b.onclick = () => { typ = t; for (const x of $('typfilter').children) x.setAttribute('aria-pressed', x === b); folienListe(); };
+  return b;
+}));
+folienListe();
+
+// Selbsttest
+// Formate: quiz (optionen/richtig), fehler_finden (zeilen/fehler), reihenfolge (schritte)
+const reihenfolge = (a) => {
+  const gemischt = a.schritte.map((s, i) => [s, i]).sort((x, y) => ((x[1] * 7 + 3) % a.schritte.length) - ((y[1] * 7 + 3) % a.schritte.length));
+  const loesung = el('ol', { hidden: '' }, a.schritte.map(s => el('li', {}, akzent(s))));
+  const b = el('button', {}, 'Lösung zeigen');
+  b.onclick = () => { loesung.hidden = false; b.hidden = true; };
+  return el('div', { class: 'frage' }, el('b', {}, akzent(a.frage)), el('ul', {}, gemischt.map(([s]) => el('li', {}, akzent(s)))), b, loesung);
+};
+$('fragen').replaceChildren(...nachTyp('abfrage').map(f => f.daten.abfrage).filter(a => a && (a.optionen?.length || a.zeilen?.length || a.schritte?.length)).map(a0 => {
+  if (a0.schritte?.length) return reihenfolge(a0);
+  const a = a0.zeilen ? { ...a0, optionen: a0.zeilen, richtig: a0.fehler } : a0;
+  const erkl = el('p', { class: 'leise', hidden: '' }, akzent(a.erklaerung || ''));
+  const knoepfe = a.optionen.map((o, i) => {
+    const b = el('button', {}, akzent(o));
+    b.onclick = () => { b.classList.add((a.richtig || []).includes(i) ? 'richtig' : 'falsch'); erkl.hidden = false; };
+    return b;
+  });
+  return el('div', { class: 'frage' }, el('b', {}, akzent(a.frage)), el('div', { class: 'optionen' }, knoepfe), erkl);
+}));
+if (!$('fragen').children.length) $('fragen').append(el('p', { class: 'leise' }, 'Heute keine Quizfragen.'));
+
+// Heute gelernt
+const zus = nachTyp('zusammenfassung')[0];
+$('zusammenfassung').replaceChildren(...(zus ? Object.entries(zus.daten).filter(([k]) => !['titel', 'naechstes'].includes(k)).map(([, v]) => inhalt(v)) : []), ...(tag.gelernt || []).map(s => el('p', { class: 'merksatz' }, akzent(s))));
+$('ausblick').textContent = tag.ausblick || zus?.daten.naechstes || '';
+
+// Ordnersystem
+const zeilen = [];
+const gesehen = new Set();
+for (const pfad of baum) {
+  const teile = pfad.split('/');
+  teile.forEach((_, i) => {
+    const p = teile.slice(0, i + 1).join('/');
+    if (gesehen.has(p)) return;
+    gesehen.add(p);
+    zeilen.push({ p, tiefe: i, ordner: i < teile.length - 1, name: teile[i] });
+  });
+}
+$('baum').replaceChildren(...zeilen.map(z => {
+  const b = el('button', { style: `padding-left:${8 + z.tiefe * 18}px` }, el('span', { class: z.ordner ? 'ordner' : '' }, (z.ordner ? '▸ ' : '') + z.name + (z.ordner ? '/' : '')));
+  b.onclick = () => {
+    for (const x of $('baum').children) x.setAttribute('aria-current', x === b);
+    $('o-pfad').textContent = z.p + (z.ordner ? '/' : '');
+    const text = dateien[z.p];
+    $('o-inhalt').replaceChildren(z.ordner ? el('p', { class: 'leise' }, 'Ordner') : text != null ? el('pre', {}, text) : el('p', { class: 'leise' }, 'Keine Vorschau (Binärdatei oder zu groß).'));
+  };
+  return b;
+}));
+
+zeige(ansichten.some(a => '#' + a.id === location.hash) ? location.hash.slice(1) : ansichten[0].id);
+</script>
+</body>
+</html>

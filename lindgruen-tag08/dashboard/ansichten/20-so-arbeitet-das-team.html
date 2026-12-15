@@ -1,0 +1,25 @@
+<section class="ansicht" id="team" data-titel="So arbeitet das Team" hidden>
+  <h2>Jeder Agent macht eine Sache, <em>du</em> gibst frei</h2>
+  <p>Beispiel Lindgrün-Kundenservice: die Mail von Ilse Raddatz (erfunden). Der Prüfer findet einen erfundenen Termin.</p>
+  <div class="schaubild">
+    <div class="kasten weiter"><h3>1. Kundenmail</h3><code>postfach/raddatz.txt</code><p>Küchenhahn tropft nach dem Monteurbesuch, dazu Termin für die Heizungswartung.</p></div>
+    <div class="kasten weiter"><h3>2. Eingangs-Agent</h3><code>uebergabe/raddatz.json</code><p>Sortiert und füllt die Feldliste.</p><p class="leise">kundennummer: null</p></div>
+    <div class="kasten weiter"><h3>3. Antwort-Agent</h3><code>entwuerfe/</code><p>Schreibt den Entwurf.</p><p class="leise">Runde 1: „Unser Monteur kommt am Dienstag um 10 Uhr.“</p></div>
+    <div class="kasten notfall weiter"><h3>4. Prüf-Agent</h3><code>pruefung/</code><p><b>ok: false</b> · Termin steht nicht in der Mail. Wartung fehlt.</p></div>
+    <div class="kasten regel"><h3>5. Du</h3><code>im Chat</code><p>Runde 2 besteht. Senden darf nur du.</p></div>
+  </div>
+  <div class="paar" style="margin-top:40px">
+    <section class="karte"><h3 style="margin-top:0">Entwurf Runde 1 <span class="marke akzent">ok: false</span></h3><pre>Guten Tag Frau Raddatz,
+es tut uns leid, dass der Hahn tropft. Unser Monteur kommt am <em>Dienstag um 10 Uhr</em>.</pre></section>
+    <section class="karte"><h3 style="margin-top:0">Entwurf Runde 2 <span class="marke">ok: true</span></h3><pre>Guten Tag Frau Raddatz,
+wir schauen uns den Hahn an und machen die Wartung gleich mit. Nennen Sie uns bitte zwei Wunschtermine.</pre></section>
+  </div>
+  <h2>Teamarbeit in <em>OpenBot</em></h2>
+  <div class="raster">
+    <div class="karte"><h3 style="margin-top:0">Per Nachricht</h3><p>Ein Agent gibt Arbeit per Nachricht an einen Teammate ab.</p></div>
+    <div class="karte"><h3 style="margin-top:0">Antwort kommt zurück</h3><p>Das Ergebnis kommt als Nachricht zurück, am besten als JSON.</p></div>
+    <div class="karte"><h3 style="margin-top:0">Zuteilung</h3><p>Wer die Arbeit bekommt, entscheiden Titel und Beschreibung.</p></div>
+    <div class="karte"><h3 style="margin-top:0">Gruppen-Chat</h3><p>Mehrere Agenten in einem Kanal: Es spricht, wer angesprochen ist.</p></div>
+    <div class="karte"><h3 style="margin-top:0">Freigabe</h3><p>Senden, Löschen und Zahlen fragt der Agent vorher bei dir an.</p></div>
+  </div>
+</section>

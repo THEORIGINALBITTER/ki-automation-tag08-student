@@ -1,0 +1,40 @@
+<section class="ansicht" id="pruefschleife" data-titel="Prüfschleife" hidden>
+  <h2>Übergabe und <em>Prüfung</em></h2>
+  <p>Das JSON von Montag wird heute zur Übergabe zwischen Agenten.</p>
+  <div class="paar">
+    <section class="karte"><h3 style="margin-top:0">Übergabe als JSON</h3><code class="leise">uebergabe/raddatz.json</code><pre>{
+  "kategorie": "Reklamation",
+  "kunde_name": "Ilse Raddatz",
+  "kundennummer": null,
+  "anliegen_kurz": "Küchenhahn tropft nach Monteurbesuch",
+  "zweites_anliegen": "Termin Heizungswartung",
+  "dringlichkeit": "normal",
+  "fehlende_angaben": ["kundennummer", "telefon"]
+}</pre><p class="leise">Was fehlt, ist null. Die Feldliste legst du vorher fest.</p></section>
+    <section class="karte"><h3 style="margin-top:0">Antwort des Prüfers</h3><code class="leise">pruefung/raddatz-runde1.json</code><pre>{
+  "ok": false,
+  "maengel": [
+    "Termin 'Dienstag 10 Uhr' steht nicht in der Mail.",
+    "Zweites Anliegen Wartung ist nicht beantwortet."
+  ]
+}</pre><p class="leise">Immer dieselbe Form. Bei ok true ist die Liste leer. Der Prüfer ändert nichts selbst.</p></section>
+  </div>
+
+  <h2>Die Prüfliste: vier <em>Stationen</em></h2>
+  <div class="rahmen" style="margin-top:12px;overflow-x:auto"><table>
+    <tr><th>Station</th><th>Frage</th><th>Runde 1</th><th>Runde 2</th></tr>
+    <tr><td>Anliegen</td><td>Beide Anliegen beantwortet?</td><td class="hoch" style="color:var(--akzent)">Wartung fehlt</td><td>ok</td></tr>
+    <tr><td>Fakten</td><td>Nichts erfunden?</td><td style="color:var(--akzent)">Termin erfunden – Stopp</td><td>ok</td></tr>
+    <tr><td>Ton</td><td>Sie-Form, höchstens 120 Wörter?</td><td class="leise">–</td><td>ok</td></tr>
+    <tr><td>Freigabe</td><td>Hast du gelesen und freigegeben?</td><td class="leise">–</td><td>du</td></tr>
+  </table></div>
+
+  <h2>Höchstens drei <em>Runden</em></h2>
+  <div class="schaubild">
+    <div class="kasten weiter"><h3>Macher schreibt</h3><p>Der Antwort-Agent liefert den Entwurf.</p></div>
+    <div class="kasten weiter"><h3>Prüfer prüft</h3><p>Prüfliste, Antwort als JSON mit ok und maengel.</p></div>
+    <div class="kasten notfall weiter"><h3>Zurück</h3><p>Mängel gehen zurück, höchstens drei Runden.</p></div>
+    <div class="kasten regel"><h3>Du entscheidest</h3><p>Bei ok oder nach Runde 3 entscheidet der Mensch.</p></div>
+  </div>
+  <p class="merksatz" style="margin-top:40px">Ohne Grenze drehen sich Macher und Prüfer im Kreis und verbrauchen Token.</p>
+</section>

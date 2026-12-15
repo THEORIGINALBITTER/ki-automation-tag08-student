@@ -1,0 +1,17 @@
+{
+  "nummer": "08",
+  "titel": "Multi-Agent-Systeme · Tag 08",
+  "untertitel": "1.8 Multi-Agent-Systeme · Lindgrün Haustechnik (fiktiv)",
+  "datum": "2026-12-16",
+  "datum_lang": "Mittwoch, 16. Dezember 2026",
+  "einheit_id": "506aa1fc-3c97-4854-ad15-3e6fbfcec22a",
+  "kurs_id": "c02b6c5f-cf64-48ef-8284-66f34cb9727e",
+  "sprechernotizen": false,
+  "gelernt": [
+    "So wenige Agenten wie möglich, so viele wie nötig.",
+    "Jeder Agent macht eine Sache, *du* gibst frei.",
+    "Übergabe als JSON: Was fehlt, ist null.",
+    "Der Prüfer meldet nur: ok und maengel. Höchstens drei Runden."
+  ],
+  "ausblick": "Morgen: Team-Orchestrierung und Schwärme. Bring deinen Team-Steckbrief mit."
+}
