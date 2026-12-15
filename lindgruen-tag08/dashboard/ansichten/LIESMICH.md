@@ -1,7 +1,7 @@
 # Tageseigene Ansichten
 
 Jede Datei `NN-name.html` hier wird von `bauen.py` in das Dashboard eingefügt
-(zwischen „Folien“ und „Selbsttest“), sortiert nach Dateiname.
+(zwischen „Lernpfad“ und „Selbsttest“; „Folien“ steht hinten neben dem Ordnersystem), sortiert nach Dateiname.
 
 Aufbau einer Ansicht – genau so:
 
