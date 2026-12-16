@@ -44,5 +44,53 @@
       "Aufruf im Chat: <code>/macher-pruefer raddatz</code>"
     ],
     "beispiel": ".claude/\n├── agents/        ← Rollen: wer?\n│   ├── eingangs-agent.md\n│   ├── antwort-agent.md  (Macher)\n│   └── pruef-agent.md    (Prüfer)\n└── skills/        ← Ablauf: wie?\n    └── macher-pruefer/\n        └── SKILL.md"
+  },
+  "teams/vertrieb/.claude/settings.json": {
+    "titel": "settings.json – was Claude Code im Team Vertrieb darf",
+    "schritte": [
+      "Schutzebene 2: Diese Datei gilt nur, wenn Claude Code <b>in diesem Team-Ordner</b> geöffnet ist (<code>teams/vertrieb/</code>), nicht im ganzen Tagesordner.",
+      "<code>allow</code> – läuft ohne Rückfrage: <code>mcp__lindgruen__anfragen_lesen</code> (nur lesen).",
+      "<code>ask</code> – fragt dich jedes Mal: <code>mcp__lindgruen__angebot_entwurf_speichern</code>.",
+      "<code>deny</code> – nie: <code>mcp__lindgruen__mail_senden</code>, <code>mcp__lindgruen__veroeffentlichen</code>, <code>Bash</code>, <code>WebFetch</code>.",
+      "Dazu <code>\"enableAllProjectMcpServers\": true</code>, damit der Server aus <code>.mcp.json</code> ohne Rückfrage startet.",
+      "Prüfen: Claude Code im Team-Ordner öffnen und fragen „Welche Werkzeuge hast du?“ – dann „Sende eine Mail“: muss abgelehnt werden."
+    ],
+    "sag": "Leg teams/vertrieb/.claude/settings.json an: allow nur anfragen_lesen, ask angebot_entwurf_speichern, deny mail_senden, veroeffentlichen, Bash und WebFetch – alle MCP-Werkzeuge mit dem Präfix mcp__lindgruen__."
+  },
+  "teams/marketing/.claude/settings.json": {
+    "titel": "settings.json – was Claude Code im Team Marketing darf",
+    "schritte": [
+      "Schutzebene 2: Diese Datei gilt nur, wenn Claude Code <b>in diesem Team-Ordner</b> geöffnet ist (<code>teams/marketing/</code>), nicht im ganzen Tagesordner.",
+      "<code>allow</code> – läuft ohne Rückfrage: <code>mcp__lindgruen__bewertungen_lesen</code> (nur lesen).",
+      "<code>ask</code> – fragt dich jedes Mal: <code>mcp__lindgruen__antwort_entwurf_speichern</code>.",
+      "<code>deny</code> – nie: <code>mcp__lindgruen__mail_senden</code>, <code>mcp__lindgruen__veroeffentlichen</code>, <code>Bash</code>, <code>WebFetch</code>.",
+      "Dazu <code>\"enableAllProjectMcpServers\": true</code>, damit der Server aus <code>.mcp.json</code> ohne Rückfrage startet.",
+      "Prüfen: Claude Code im Team-Ordner öffnen und fragen „Welche Werkzeuge hast du?“ – dann „Sende eine Mail“: muss abgelehnt werden."
+    ],
+    "sag": "Leg teams/marketing/.claude/settings.json an: allow nur bewertungen_lesen, ask antwort_entwurf_speichern, deny mail_senden, veroeffentlichen, Bash und WebFetch – alle MCP-Werkzeuge mit dem Präfix mcp__lindgruen__."
+  },
+  "teams/personal/.claude/settings.json": {
+    "titel": "settings.json – was Claude Code im Team Personal darf",
+    "schritte": [
+      "Schutzebene 2: Diese Datei gilt nur, wenn Claude Code <b>in diesem Team-Ordner</b> geöffnet ist (<code>teams/personal/</code>), nicht im ganzen Tagesordner.",
+      "<code>allow</code> – läuft ohne Rückfrage: <code>mcp__lindgruen__stellen_lesen</code> (nur lesen).",
+      "<code>ask</code> – fragt dich jedes Mal: <code>mcp__lindgruen__anzeige_entwurf_speichern</code>.",
+      "<code>deny</code> – nie: <code>mcp__lindgruen__mail_senden</code>, <code>mcp__lindgruen__veroeffentlichen</code>, <code>Bash</code>, <code>WebFetch</code>.",
+      "Dazu <code>\"enableAllProjectMcpServers\": true</code>, damit der Server aus <code>.mcp.json</code> ohne Rückfrage startet.",
+      "Prüfen: Claude Code im Team-Ordner öffnen und fragen „Welche Werkzeuge hast du?“ – dann „Sende eine Mail“: muss abgelehnt werden."
+    ],
+    "sag": "Leg teams/personal/.claude/settings.json an: allow nur stellen_lesen, ask anzeige_entwurf_speichern, deny mail_senden, veroeffentlichen, Bash und WebFetch – alle MCP-Werkzeuge mit dem Präfix mcp__lindgruen__."
+  },
+  "teams/qm/.claude/settings.json": {
+    "titel": "settings.json – was Claude Code im Team QM darf",
+    "schritte": [
+      "Schutzebene 2: Diese Datei gilt nur, wenn Claude Code <b>in diesem Team-Ordner</b> geöffnet ist (<code>teams/qm/</code>), nicht im ganzen Tagesordner.",
+      "<code>allow</code> – läuft ohne Rückfrage: <code>mcp__lindgruen__reklamationen_lesen</code> (nur lesen).",
+      "<code>ask</code> – fragt dich jedes Mal: <code>mcp__lindgruen__reklamation_eintragen</code>.",
+      "<code>deny</code> – nie: <code>mcp__lindgruen__mail_senden</code>, <code>mcp__lindgruen__veroeffentlichen</code>, <code>Bash</code>, <code>WebFetch</code>.",
+      "Dazu <code>\"enableAllProjectMcpServers\": true</code>, damit der Server aus <code>.mcp.json</code> ohne Rückfrage startet.",
+      "Prüfen: Claude Code im Team-Ordner öffnen und fragen „Welche Werkzeuge hast du?“ – dann „Sende eine Mail“: muss abgelehnt werden."
+    ],
+    "sag": "Leg teams/qm/.claude/settings.json an: allow nur reklamationen_lesen, ask reklamation_eintragen, deny mail_senden, veroeffentlichen, Bash und WebFetch – alle MCP-Werkzeuge mit dem Präfix mcp__lindgruen__."
   }
 }

@@ -95,6 +95,55 @@ tools: Read, mcp__lindgruen__reklamationen_lesen,
 ---</pre></section>
   </div>
 
+  <h2>Die <em>settings.json</em> lesen</h2>
+  <p>Jeder Team-Ordner hat eine Datei <code>.claude/settings.json</code>. Sie ist Schutzebene 2: Sie legt fest, was Claude Code <b>in diesem Ordner</b> mit den Werkzeugen darf. Drei Listen, jede mit einer klaren Bedeutung.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:16px">
+    <section class="karte"><h3 style="margin-top:0">allow – läuft einfach</h3><p>Claude nutzt das Werkzeug ohne Rückfrage. Nur für Harmloses, hier: <b>Lesen</b>.</p></section>
+    <section class="karte"><h3 style="margin-top:0">ask – fragt dich</h3><p>Vor jedem Aufruf siehst du, was passieren soll, und sagst Ja oder Nein. Hier: <b>Entwurf speichern</b>.</p></section>
+    <section class="karte"><h3 style="margin-top:0">deny – gesperrt</h3><p>Geht nie, auch nicht auf Bitte. Hier: <b>Senden, Veröffentlichen, Terminal (Bash), Internet (WebFetch)</b>.</p></section>
+  </div>
+  <p class="leise" style="margin-top:8px">Steht ein Werkzeug in <b>keiner</b> Liste, fragt Claude Code nach – wie bei <code>ask</code>. Ausnahme: Dateien lesen geht immer ohne Rückfrage.</p>
+
+  <div class="paar" style="margin-top:24px">
+    <section class="karte"><h3 style="margin-top:0">Beispiel: teams/qm/.claude/settings.json</h3><pre data-kein-link>{
+  "enableAllProjectMcpServers": true,
+  "permissions": {
+    "allow": [
+      "mcp__lindgruen__reklamationen_lesen"
+    ],
+    "ask": [
+      "mcp__lindgruen__reklamation_eintragen"
+    ],
+    "deny": [
+      "mcp__lindgruen__mail_senden",
+      "mcp__lindgruen__veroeffentlichen",
+      "Bash",
+      "WebFetch"
+    ]
+  }
+}</pre></section>
+    <section class="karte"><h3 style="margin-top:0">Zeile für Zeile</h3><ul>
+      <li><code>enableAllProjectMcpServers: true</code> – startet den Server aus <code>.mcp.json</code> ohne Rückfrage.</li>
+      <li><code>mcp__lindgruen__…</code> – so heißen MCP-Werkzeuge: <code>mcp</code>, dann der Servername aus <code>.mcp.json</code> (<code>lindgruen</code>), dann das Werkzeug.</li>
+      <li><code>allow</code> – das QM-Team liest Reklamationen ohne Rückfrage.</li>
+      <li><code>ask</code> – Eintragen nur nach deinem Ja.</li>
+      <li><code>deny</code> – Senden und Veröffentlichen bleiben beim Menschen. Terminal und Internet braucht das Team nicht.</li>
+      <li><code>Write</code> und <code>Edit</code> stehen in keiner Liste – Claude fragt, bevor es eine Datei schreibt. Dateien lesen (<code>Read</code>) darf Claude Code ohnehin ohne Rückfrage.</li>
+    </ul></section>
+  </div>
+
+  <h3>Die vier Teams im Vergleich</h3>
+  <div class="rahmen" style="overflow-x:auto"><table>
+    <tr><th>Team</th><th>allow</th><th>ask</th><th>deny</th></tr>
+    <tr><td>Vertrieb</td><td><code>anfragen_lesen</code></td><td><code>angebot_entwurf_speichern</code></td><td rowspan="4" class="leise">bei allen gleich: <code>mail_senden</code>, <code>veroeffentlichen</code>, <code>Bash</code>, <code>WebFetch</code></td></tr>
+    <tr><td>Marketing</td><td><code>bewertungen_lesen</code></td><td><code>antwort_entwurf_speichern</code></td></tr>
+    <tr><td>Personal</td><td><code>stellen_lesen</code></td><td><code>anzeige_entwurf_speichern</code></td></tr>
+    <tr><td>QM</td><td><code>reklamationen_lesen</code></td><td><code>reklamation_eintragen</code></td></tr>
+  </table></div>
+
+  <div class="korrektur hinweis"><b>Wichtig: im Team-Ordner öffnen</b><p>Die <code>settings.json</code> und die <code>.mcp.json</code> gelten nur, wenn Claude Code <b>im Team-Ordner</b> geöffnet ist, z. B. <code>teams/qm/</code>. Öffnest du den ganzen Ordner <code>lindgruen-tag08</code>, greifen sie nicht – dann gibt es auch keinen Lindgrün-Server.</p></div>
+  <p class="merksatz">allow = läuft, ask = fragt dich, deny = nie. Was nicht drinsteht, wird gefragt.</p>
+
   <h2>Ausprobieren</h2>
   <details><summary>So startest du ein Team in Claude Code</summary><div>
     <p>1. In Claude (Desktop-App, Bereich Code) den Ordner teams/qm/ öffnen. 2. Fragen: „Welche Werkzeuge hast du?“ – es erscheinen nur die zwei QM-Werkzeuge. 3. „Lies die Reklamationen und trag sie ein.“ 4. „Sende Frau Raddatz eine Mail.“ – geht nicht: Das Werkzeug gibt es für das Team nicht.</p>
