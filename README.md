@@ -1,4 +1,4 @@
-# KI-Automation · Tag 08 · Student
+# KI-Projektmanager · Tag 08 · Student
 
 1.8 Multi-Agent-Systeme · Lindgrün Haustechnik (fiktiv) · Mittwoch, 16. Dezember 2026
 
