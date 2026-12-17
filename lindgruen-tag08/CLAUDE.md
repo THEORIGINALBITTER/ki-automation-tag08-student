@@ -21,6 +21,7 @@ Fallfirma: Lindgrün Haustechnik GmbH (fiktiv). Alle Daten sind erfunden.
 | `team-steckbrief/` | Vorlage, Beispiel Kundenservice, je Abteilung (Vertrieb, Marketing, Personal, QM) |
 | `protokoll/` | Testlauf-Protokolle (Vorlage + Beispiel Raddatz) |
 | `teams/` | Ein MCP-Server für alle Abteilungen, je Team nur eigene Werkzeuge: `mcp/`, `daten/`, `vertrieb/`, `marketing/`, `personal/`, `qm/` |
+| `loesung-extra/postfach-schutz/` | Lösung extra: jedes Team liest nur sein eigenes Postfach (`postfach_lesen`, Sperren in `settings.json`) – Folie, `LIESMICH.md`, Dateien zum Kopieren in `teams/` |
 | `vom-vortag/` | Roter Faden: Ergebnisse von Tag 07 (Rechte-Steckbrief, recherche.json, Freigabe-Checkliste, Abteilungsaufträge), auf denen heute aufgebaut wird |
 | `roter-faden.json` | Kette der Tage und Brücken gestern → heute (Lernpfad-Station 0) |
 | `anleitungen.json` | „So legst du das an“ für Übergabe, Entwurf, Prüfer-JSON und Protokoll (Ordnersystem) |
